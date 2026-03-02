@@ -1,6 +1,4 @@
 const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
 const sha512 = require('js-sha512');
 const EasebuzzKit = require('./easebuzz-lib/initiate_payment.js');
 const EasebuzzUtil = require('./easebuzz-lib/util.js');
@@ -85,7 +83,7 @@ async function initiatePayment(orderData) {
 
     // Persistent logging
     const logEntry = `${new Date().toISOString()} - Initiate: TXNID=${data.txnid}, UDF1=${data.udf1}, UDF2=${data.udf2}, Amount=${data.amount}\n`;
-    fs.appendFileSync(path.join(__dirname, '../debug_payment.log'), logEntry);
+    console.log(`[PAYMENT_LOG] ${logEntry.trim()}`);
 
     try {
         const response = await EasebuzzUtil.call(url, data);

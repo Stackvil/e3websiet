@@ -22,8 +22,9 @@ const getAvatarColor = (name) => {
 const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
     const location = useLocation();
-    const { user } = useStore();
+    const { user, cart, toggleCart } = useStore();
     const displayName = user ? (user.role === 'admin' ? 'Admin' : (user.name || 'User')) : null;
+    const cartItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
     const navLinks = [
         { name: 'Home', path: '/' },
@@ -65,6 +66,23 @@ const Header = () => {
                             </motion.div>
                         ) : 'Login'}
                     </Link>
+
+                    {/* Cart Button */}
+                    <button
+                        onClick={toggleCart}
+                        className="relative p-2.5 bg-white/5 backdrop-blur-md border border-white/10 rounded-full hover:bg-white/10 transition-all active:scale-90 group"
+                    >
+                        <ShoppingCart size={22} className="text-white group-hover:text-sunset-orange transition-colors" />
+                        {cartItemCount > 0 && (
+                            <motion.span
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                className="absolute -top-1 -right-1 bg-sunset-orange text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-black"
+                            >
+                                {cartItemCount}
+                            </motion.span>
+                        )}
+                    </button>
                     {location.pathname !== '/' && (
                         <Link to="/" className="btn-orange flex items-center gap-2 hover:scale-105 active:scale-95 transition-transform duration-300 shadow-lg hover:shadow-orange-500/30">
                             Book Ride <Ticket size={18} />
@@ -72,10 +90,23 @@ const Header = () => {
                     )}
                 </nav>
 
-                {/* Mobile Toggle */}
-                <button className="md:hidden text-white" onClick={() => setIsOpen(!isOpen)}>
-                    {isOpen ? <X size={28} /> : <Menu size={28} />}
-                </button>
+                {/* Mobile Actions */}
+                <div className="flex items-center gap-4 md:hidden">
+                    <button
+                        onClick={toggleCart}
+                        className="relative p-2 text-white"
+                    >
+                        <ShoppingCart size={24} />
+                        {cartItemCount > 0 && (
+                            <span className="absolute -top-1 -right-1 bg-sunset-orange text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-black">
+                                {cartItemCount}
+                            </span>
+                        )}
+                    </button>
+                    <button className="text-white" onClick={() => setIsOpen(!isOpen)}>
+                        {isOpen ? <X size={28} /> : <Menu size={28} />}
+                    </button>
+                </div>
             </div>
 
             {/* Mobile Menu */}
