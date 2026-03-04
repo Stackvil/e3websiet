@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dicebear/adventurer": "^9.4.0",
+    "@dicebear/core": "^9.4.0",
     "@react-three/drei": "^9.105.6",
     "@react-three/fiber": "^8.16.2",
     "bcryptjs": "^3.0.3",

@@ -17,15 +17,6 @@ const Logo = ({ className }) => {
                 />
             </motion.div>
 
-            {/* Powered By Line */}
-            <motion.p
-                className="text-[8px] uppercase tracking-[0.2em] font-bold text-gray-500"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-            >
-                powered by <span className="text-gray-400">JAAN ENTERTAINMENT PVT LTD</span>
-            </motion.p>
         </div>
     );
 };

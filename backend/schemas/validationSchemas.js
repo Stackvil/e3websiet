@@ -161,7 +161,9 @@ const updateProfileSchema = z.object({
     body: z.object({
         name: z.string().min(2).optional(),
         email: z.string().email().or(z.literal('')).optional(),
-        mobile: z.string().regex(/^\d{10}$/).or(z.literal('')).optional()
+        mobile: z.string().regex(/^\d{10}$/).or(z.literal('')).optional(),
+        avatar_style: z.string().optional(),
+        avatar_seed: z.string().optional()
     })
 });
 

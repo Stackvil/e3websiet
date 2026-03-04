@@ -14,6 +14,7 @@ const Profile = () => {
     const [isEditing, setIsEditing] = useState(false);
     const [editName, setEditName] = useState('');
     const [editEmail, setEditEmail] = useState('');
+    const [avatarSeed, setAvatarSeed] = useState('');
     const [saving, setSaving] = useState(false);
     const [claiming, setClaiming] = useState(false);
     const [toast, setToast] = useState(null); // { type: 'success'|'error', msg }
@@ -52,6 +53,7 @@ const Profile = () => {
     const handleStartEdit = () => {
         setEditName(user?.name || '');
         setEditEmail(user?.email || '');
+        setAvatarSeed(user?.avatar_seed || user?.email || user?.mobile || '');
         setIsEditing(true);
     };
 
@@ -65,7 +67,7 @@ const Profile = () => {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ name: editName, email: editEmail })
+                body: JSON.stringify({ name: editName, email: editEmail, avatar_seed: avatarSeed })
             });
 
             if (res.ok) {
@@ -121,9 +123,6 @@ const Profile = () => {
 
     if (!user) return null;
 
-    const initials = user.name
-        ? user.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()
-        : (user.mobile?.slice(-2) || 'U');
 
     return (
         <div className="min-h-screen bg-creamy-white pt-24 pb-16 px-4 sm:px-6 lg:px-8">
@@ -163,8 +162,12 @@ const Profile = () => {
                         <div className="relative z-10 flex items-center justify-between">
                             <div className="flex items-center gap-5">
                                 {/* Avatar */}
-                                <div className="w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-3xl font-black border-2 border-white/40 shrink-0">
-                                    {initials}
+                                <div className="w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-3xl font-black border-2 border-white/40 shrink-0 overflow-hidden">
+                                    <img
+                                        src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${user.avatar_seed || user.email || user.mobile}`}
+                                        alt="Avatar"
+                                        className="w-full h-full object-cover"
+                                    />
                                 </div>
                                 <div>
                                     <h1 className="text-2xl font-black mb-0.5">{user.name || 'Guest User'}</h1>
@@ -252,6 +255,38 @@ const Profile = () => {
                                                     disabled
                                                     className="w-full pl-10 pr-4 py-3 bg-gray-100 rounded-xl font-medium border-2 border-gray-100 text-gray-400 cursor-not-allowed"
                                                 />
+                                            </div>
+                                        </div>
+
+                                        {/* Avatar Variant Selection */}
+                                        <div className="pb-4">
+                                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">
+                                                Choose Your Look
+                                            </label>
+                                            <div className="grid grid-cols-4 gap-3">
+                                                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                                                    const base = user.email || user.mobile || 'user';
+                                                    const seed = i === 0 ? base : `${base}-${i}`;
+                                                    return (
+                                                        <button
+                                                            key={i}
+                                                            type="button"
+                                                            onClick={() => setAvatarSeed(seed)}
+                                                            className={`relative aspect-square rounded-xl border-2 transition-all overflow-hidden ${avatarSeed === seed ? 'border-riverside-teal bg-teal-50' : 'border-gray-100 bg-gray-50'}`}
+                                                        >
+                                                            <img
+                                                                src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${seed}`}
+                                                                alt={`variant ${i}`}
+                                                                className="w-full h-full object-cover p-1"
+                                                            />
+                                                            {avatarSeed === seed && (
+                                                                <div className="absolute top-1 right-1 bg-riverside-teal text-white rounded-full p-0.5">
+                                                                    <CheckCircle2 size={10} />
+                                                                </div>
+                                                            )}
+                                                        </button>
+                                                    );
+                                                })}
                                             </div>
                                         </div>
 

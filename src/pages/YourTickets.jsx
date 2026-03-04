@@ -45,12 +45,12 @@ const YourTickets = () => {
         // Company Header
         doc.setFontSize(22);
         doc.setTextColor(255, 107, 107); // Sunset Orange
-        doc.text('Jaan Entertainment', 105, 20, { align: 'center' });
+        doc.text('Ethree Food Court', 105, 20, { align: 'center' });
 
         doc.setFontSize(10);
         doc.setTextColor(100);
         doc.text('123 Adventure Lane, Fun City, India', 105, 26, { align: 'center' });
-        doc.text('support@e3entertainment.in | +91 70369 23456', 105, 31, { align: 'center' });
+        doc.text('ceo@ethree.in | +91 70369 23456', 105, 31, { align: 'center' });
 
         doc.setLineWidth(0.5);
         doc.line(20, 35, 190, 35);
@@ -111,7 +111,7 @@ const YourTickets = () => {
         // Footer
         doc.setFontSize(9);
         doc.setTextColor(150);
-        doc.text('Thank you for booking with Jaan Entertainment!', 105, 145, { align: 'center' });
+        doc.text('Thank you for booking with Ethree Food Court!', 105, 145, { align: 'center' });
         doc.text('Please present this receipt at the venue entry.', 105, 150, { align: 'center' });
 
         doc.save(`Receipt_${ticket.name.replace(/\s+/g, '_')}_${ticket.orderId.slice(-4)}.pdf`);
@@ -313,7 +313,7 @@ const YourTickets = () => {
                                                     </div>
                                                 </div>
                                                 <div>
-                                                    <h3 className="font-bold text-charcoal-grey text-lg leading-tight uppercase tracking-tight">Jaan Entertainment</h3>
+                                                    <h3 className="font-bold text-charcoal-grey text-lg leading-tight uppercase tracking-tight">Ethree Food Court</h3>
                                                     <p className="text-xs text-gray-400 font-medium mt-0.5">{user?.location || 'Vijayawada'}</p>
                                                 </div>
                                             </div>
@@ -469,8 +469,7 @@ const YourTickets = () => {
                                     <div className="flex items-center gap-3 mb-3">
                                         <img src="/logo.jpeg" alt="E3 Logo" className="w-12 h-12 object-contain rounded-lg bg-white p-1" />
                                         <div>
-                                            <p className="font-bold text-lg leading-none uppercase">Jaan Entertainment</p>
-                                            <p className="text-blue-300 text-[10px] mt-1 font-semibold">Pvt Ltd</p>
+                                            <p className="font-bold text-lg leading-none uppercase">Ethree Food Court</p>
                                         </div>
                                     </div>
                                     <p className="text-gray-400 text-xs">Opp. APSRTC Bus Stand, Padmavathi Ghat,</p>
@@ -570,8 +569,8 @@ const YourTickets = () => {
 
 
                                 <p className="text-center text-xs text-gray-400 leading-relaxed border-t border-gray-100 pt-4">
-                                    Thank you for visiting Jaan Entertainment! 🎉 This is a computer-generated invoice and does not require a signature.<br />
-                                    © {new Date().getFullYear()} Jaan Entertainment Pvt Ltd. All Rights Reserved.
+                                    Thank you for visiting Ethree Food Court! 🎉 This is a computer-generated invoice and does not require a signature.<br />
+                                    © {new Date().getFullYear()} Ethree Food Court. All Rights Reserved.
                                 </p>
                             </div>
 

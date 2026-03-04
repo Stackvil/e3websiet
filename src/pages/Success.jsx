@@ -214,8 +214,7 @@ const Success = () => {
                                     <div className="flex items-center gap-3 mb-3">
                                         <img src="/logo.jpeg" alt="E3 Logo" className="w-12 h-12 object-contain rounded-lg bg-white p-1" />
                                         <div>
-                                            <p className="font-bold text-lg leading-none">JAAN ENTERTAINMENT</p>
-                                            <p className="text-blue-300 text-xs">Pvt Ltd</p>
+                                            <p className="font-bold text-lg leading-none uppercase">ETHREE FOOD COURT</p>
                                         </div>
                                     </div>
                                     <p className="text-gray-400 text-xs">Opp. APSRTC Bus Stand, Padmavathi Ghat,</p>
@@ -357,8 +356,8 @@ const Success = () => {
 
                                 {/* Footer */}
                                 <p className="text-center text-xs text-gray-400 leading-relaxed border-t border-gray-100 pt-4">
-                                    Thank you for visiting Jaan Entertainment! 🎉 This is a computer-generated invoice and does not require a signature.<br />
-                                    © {new Date().getFullYear()} Jaan Entertainment Pvt Ltd. All Rights Reserved.
+                                    Thank you for visiting Ethree Food Court! 🎉 This is a computer-generated invoice and does not require a signature.<br />
+                                    © {new Date().getFullYear()} Ethree Food Court. All Rights Reserved.
                                 </p>
                             </div>
 

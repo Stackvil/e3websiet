@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useSpring, useTransform } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../store/useStore';
 import { LayoutDashboard, Calendar, Users, Utensils, Power, Gamepad2, Ticket, Package, X, RefreshCw, Download, Trash2, User, LogOut, Search } from 'lucide-react';
@@ -9,6 +9,17 @@ import autoTable from 'jspdf-autotable';
 import { API_URL } from '../config/api';
 import { fetchWithAuth as fetch } from '../utils/apiFetch';
 import { compressImage } from '../utils/imageUtils';
+
+const AnimatedNumber = ({ value }) => {
+    const springValue = useSpring(0, { stiffness: 100, damping: 30 });
+    const displayValue = useTransform(springValue, (current) => Math.round(current).toLocaleString('en-IN'));
+
+    useEffect(() => {
+        springValue.set(value);
+    }, [value, springValue]);
+
+    return <motion.span>{displayValue}</motion.span>;
+};
 
 const AdminDashboard = () => {
     const [activeTab, setActiveTab] = useState('analytics');
@@ -38,6 +49,7 @@ const AdminDashboard = () => {
     const [bookingsVisibleCount, setBookingsVisibleCount] = useState(7);
     // const [filterType, setFilterType] = useState('all'); // 'all', 'rides', 'events', 'other'
     const [filterType, setFilterType] = useState('all'); // 'all', 'rides', 'events'
+    const [isLoadingDaily, setIsLoadingDaily] = useState(false);
 
     // Add cuisine to initial state if editing doesn't provide it
     const defaultForm = { name: '', category: 'dine', price: '', description: '', image: '', images: [], menuImages: [], status: 'open', cuisine: '', ageGroup: 'Adults', stall: '', isCombo: false, rideCount: '', contactNumber: '' };
@@ -131,6 +143,7 @@ const AdminDashboard = () => {
 
             // 3b. Fetch Daily Sales
             try {
+                setIsLoadingDaily(true);
                 const dailyRes = await fetch(`${API_URL}/orders/daily`, { headers });
                 if (dailyRes.ok) {
                     const dailyData = await dailyRes.json();
@@ -138,6 +151,8 @@ const AdminDashboard = () => {
                 }
             } catch (dailyErr) {
                 console.error('Daily sales fetch error:', dailyErr);
+            } finally {
+                setIsLoadingDaily(false);
             }
 
             // 4. Fetch Sponsors
@@ -318,12 +333,12 @@ const AdminDashboard = () => {
         // Company Header
         doc.setFontSize(22);
         doc.setTextColor(255, 107, 107); // Sunset Orange
-        doc.text('Jaan Entertainment Pvt Ltd', 105, 20, { align: 'center' });
+        doc.text('Ethree Food Court', 105, 20, { align: 'center' });
 
         doc.setFontSize(10);
         doc.setTextColor(100);
         doc.text('123 Adventure Lane, Fun City, India', 105, 26, { align: 'center' });
-        doc.text('support@e3entertainment.in | +91 70369 23456', 105, 31, { align: 'center' });
+        doc.text('ceo@ethree.in | +91 70369 23456', 105, 31, { align: 'center' });
 
         doc.setLineWidth(0.5);
         doc.line(20, 35, 190, 35);
@@ -388,7 +403,7 @@ const AdminDashboard = () => {
         // Footer
         doc.setFontSize(9);
         doc.setTextColor(150);
-        doc.text('Thank you for choosing Jaan Entertainment Pvt Ltd!', 105, 145, { align: 'center' });
+        doc.text('Thank you for choosing Ethree Food Court!', 105, 145, { align: 'center' });
         doc.text('Please present this receipt at the venue entry.', 105, 150, { align: 'center' });
 
         doc.save(`Receipt_${(booking.facility || 'Event').replace(/\s+/g, '_')}_${(booking.bookingId || 'ID').slice(-4)}.pdf`);
@@ -634,7 +649,7 @@ const AdminDashboard = () => {
                             <h1 className="text-3xl font-heading font-bold text-charcoal-grey">
                                 {tabs.find(t => t.id === activeTab).label}
                             </h1>
-                            <p className="text-gray-500 mt-2">Manage your Jaan Entertainment operations seamlessly.</p>
+                            <p className="text-gray-500 mt-2">Manage your Ethree Food Court operations seamlessly.</p>
                         </div>
                         <button
                             onClick={handleLogout}
@@ -1120,7 +1135,7 @@ const AdminDashboard = () => {
                             try {
                                 const doc = new jsPDF();
                                 doc.setFontSize(18);
-                                doc.text('Jaan Entertainment - Transaction Report', 14, 22);
+                                doc.text('Ethree Food Court - Transaction Report', 14, 22);
                                 doc.setFontSize(11);
                                 doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 30);
 
@@ -1164,7 +1179,7 @@ const AdminDashboard = () => {
                                 doc.setFontSize(16);
                                 doc.setTextColor(255, 69, 0);
                                 doc.text(`Grand Total Revenue: Rs. ${totalAmount}`, 14, yPos);
-                                doc.save('jaan_entertainment_transactions.pdf');
+                                doc.save('ethree_food_court_transactions.pdf');
                             } catch (err) {
                                 console.error("PDF Generation Error:", err);
                                 alert("Failed to generate PDF.");
@@ -1195,7 +1210,13 @@ const AdminDashboard = () => {
                                         {/* Today Revenue */}
                                         <div className="md:col-span-1 bg-gradient-to-br from-riverside-teal to-teal-600 rounded-2xl p-6 text-white shadow-md">
                                             <p className="text-xs uppercase tracking-widest font-bold opacity-75">Today's Revenue</p>
-                                            <p className="text-4xl font-black mt-1">₹{(dailySales.today?.total || 0).toLocaleString('en-IN')}</p>
+                                            <p className="text-4xl font-black mt-1">
+                                                ₹{isLoadingDaily ? (
+                                                    <span className="opacity-50 animate-pulse">---</span>
+                                                ) : (
+                                                    <AnimatedNumber value={dailySales.today?.total || 0} />
+                                                )}
+                                            </p>
                                             <div className="flex gap-4 mt-3 text-sm font-bold opacity-90">
                                                 <span>✅ {dailySales.today?.count || 0} paid</span>
                                                 <span>📋 {dailySales.today?.allOrdersCount || 0} total orders</span>
@@ -1360,7 +1381,9 @@ const AdminDashboard = () => {
                                         </div>
                                         <div>
                                             <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">E3 Revenue</p>
-                                            <p className="text-2xl font-bold text-charcoal-grey">₹{totalAmount.toLocaleString('en-IN')}</p>
+                                            <p className="text-2xl font-bold text-charcoal-grey">
+                                                ₹<AnimatedNumber value={totalAmount} />
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -1464,7 +1487,9 @@ const AdminDashboard = () => {
                                         <div className="flex items-center gap-4">
                                             <div className="text-right">
                                                 <p className="text-xs text-gray-500 uppercase font-bold tracking-widest">Total Revenue</p>
-                                                <p className="text-xl font-bold text-riverside-teal">₹{totalAmount}</p>
+                                                <p className="text-xl font-bold text-riverside-teal">
+                                                    ₹<AnimatedNumber value={totalAmount} />
+                                                </p>
                                             </div>
                                             <button onClick={generatePDF} className="bg-charcoal-grey text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-opacity-90 transition-colors text-xs uppercase tracking-wide">
                                                 <Download size={16} /> Export PDF

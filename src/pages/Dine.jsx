@@ -153,7 +153,7 @@ const Dine = () => {
                             Dine & Delight
                             {loading && <div className="w-5 h-5 border-2 border-sunset-orange border-t-transparent rounded-full animate-spin"></div>}
                         </h1>
-                        <p className="text-gray-500">Explore the best food stalls at Jaan Entertainment</p>
+                        <p className="text-gray-500">Explore the best food stalls at E3 Food Court</p>
                     </div>
 
                     <div className="relative w-full md:w-64">

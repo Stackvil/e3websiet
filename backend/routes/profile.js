@@ -128,6 +128,8 @@ router.get('/', auth, async (req, res) => {
             mobile: user.mobilenumber || user.mobile,
             role: user.role,
             reward_points: user.reward_points || 0,
+            avatar_style: 'adventurer',
+            avatar_seed: user.avatar_seed || null,
             createdAt: user.createdAt,
             location: location
         });
@@ -212,6 +214,8 @@ router.put('/', [auth, validate(updateProfileSchema)], async (req, res) => {
         const updateData = {};
         if (name) updateData.name = name;
         if (email) updateData.email = email;
+        if (req.body.avatar_style) updateData.avatar_style = req.body.avatar_style;
+        if (req.body.avatar_seed) updateData.avatar_seed = req.body.avatar_seed;
 
         const { data: updatedUser, error } = await supabase
             .from(table)
@@ -228,6 +232,8 @@ router.put('/', [auth, validate(updateProfileSchema)], async (req, res) => {
             mobile: updatedUser.mobilenumber,
             role: updatedUser.role,
             reward_points: updatedUser.reward_points || 0,
+            avatar_style: 'adventurer',
+            avatar_seed: updatedUser.avatar_seed || null,
             createdAt: updatedUser.createdAt,
             location: location
         });

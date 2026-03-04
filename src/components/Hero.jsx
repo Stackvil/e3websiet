@@ -73,12 +73,12 @@ const Hero = () => {
                         transition={{ duration: 1, delay: 0.5 }}
                         className="text-xs uppercase tracking-[0.6em] text-primary font-bold mb-6"
                     >
-                        A Family Entertainment Center
+                        A Family Entertain Center
                     </motion.span>
 
                     <h1 className="text-6xl md:text-9xl font-black mb-4 leading-[0.9] tracking-tighter">
                         EAT. ENJOY.<br />
-                        <span className="serif text-primary">Entertainment.</span>
+                        <span className="serif text-primary">Entertain.</span>
                     </h1>
 
                     <p className="max-w-xl text-text-secondary text-lg mb-12 font-light leading-relaxed">

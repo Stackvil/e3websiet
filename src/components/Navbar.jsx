@@ -64,9 +64,6 @@ const Navbar = () => {
         ? (user.name ? user.name.split(' ')[0] : `+91 ${user.mobile}`)
         : null
 
-    const initials = user?.name
-        ? user.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()
-        : user?.mobile?.slice(-2) || '?'
 
     return (
         <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-700 ease-in-out bg-black ${scrolled ? 'py-2' : 'py-4'}`}>
@@ -119,8 +116,12 @@ const Navbar = () => {
                                 className="flex items-center gap-2 p-1 pl-1 pr-3 bg-white/5 backdrop-blur-md border border-white/10 rounded-full hover:scale-105 transition-transform"
                             >
                                 {/* Avatar circle */}
-                                <div className="w-9 h-9 bg-gradient-to-br from-riverside-teal to-teal-700 rounded-full flex items-center justify-center text-white font-black text-sm shrink-0">
-                                    {initials}
+                                <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-black text-sm shrink-0 overflow-hidden border border-white/20 bg-white/10">
+                                    <img
+                                        src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${user.avatar_seed || user.email || user.mobile}`}
+                                        alt="Avatar"
+                                        className="w-full h-full object-cover"
+                                    />
                                 </div>
                                 <span className="text-xs font-bold hidden sm:block max-w-[80px] truncate text-white">
                                     {displayName}
@@ -152,8 +153,12 @@ const Navbar = () => {
                                 >
                                     {/* User info header */}
                                     <div className="px-4 py-4 border-b border-gray-50 flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-gradient-to-br from-riverside-teal to-teal-700 rounded-full flex items-center justify-center text-white font-black text-sm shrink-0">
-                                            {initials}
+                                        <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-sm shrink-0 overflow-hidden border border-gray-100 bg-gray-50">
+                                            <img
+                                                src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${user.avatar_seed || user.email || user.mobile}`}
+                                                alt="Avatar"
+                                                className="w-full h-full object-cover"
+                                            />
                                         </div>
                                         <div className="min-w-0">
                                             <p className="font-bold text-sm text-charcoal-grey truncate">
@@ -207,6 +212,18 @@ const Navbar = () => {
                     >
                         {isOpen ? <X size={24} /> : <Menu size={24} />}
                     </button>
+
+                    {/* Ethree Food Court Logo at the end (Desktop) */}
+                    <div className="hidden lg:flex flex-col items-center gap-1 pl-4 border-l border-white/10 ml-2">
+                        <img
+                            src="/jaan logo.jpeg"
+                            alt="Ethree Food Court Logo"
+                            className="h-14 w-auto object-contain rounded-md"
+                        />
+                        <p className="text-[10px] uppercase tracking-widest font-bold text-white/40">
+                            powered by
+                        </p>
+                    </div>
                 </div>
             </div>
 

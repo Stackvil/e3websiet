@@ -104,11 +104,11 @@ const Play = () => {
                     <div className="relative z-10 max-w-2xl">
                         <span className="text-sunset-orange font-bold uppercase tracking-widest text-sm mb-4 block">Thrill & Adventure</span>
                         <h1 className="text-4xl md:text-6xl font-heading font-bold mb-6 flex items-center gap-4">
-                            Play & Entertainment
+                            Play & Entertain
                             {loading && <div className="w-8 h-8 border-4 border-sunset-orange border-t-transparent rounded-full animate-spin"></div>}
                         </h1>
                         <p className="text-lg opacity-90 mb-8">
-                            From the adrenaline rush of bumping cars to the focused energy of indoor cricket, Jaan Entertainment Pvt Ltd offers a state-of-the-art recreation zone for all ages.
+                            From the adrenaline rush of bumping cars to the focused energy of indoor cricket, Ethree Food Court offers a state-of-the-art recreation zone for all ages.
                         </p>
                         <div className="flex gap-4">
                             <div className="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-xl text-sm font-bold backdrop-blur-md">

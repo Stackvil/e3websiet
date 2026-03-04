@@ -48,7 +48,7 @@ const Home = () => {
     const philosophy = [
         { title: 'Eat', icon: <Utensils className="text-white" size={32} />, color: 'bg-sunset-orange', desc: 'A Gastronomic journey through the best stalls in Vijayawada.' },
         { title: 'Enjoy', icon: <Zap className="text-white" size={32} />, color: 'bg-riverside-teal', desc: 'Soak in the refreshing breeze on the banks of the Krishna River.' },
-        { title: 'Entertainment', icon: <Play className="text-white" size={32} />, color: 'bg-charcoal-grey', desc: 'Thriller zones for kids and high-energy gaming for the youth.' },
+        { title: 'Entertain', icon: <Play className="text-white" size={32} />, color: 'bg-charcoal-grey', desc: 'Thriller zones for kids and high-energy gaming for the youth.' },
     ];
 
     return (
@@ -139,7 +139,7 @@ const Home = () => {
                     <div>
                         <h2 className="text-2xl md:text-4xl font-heading font-bold mb-8">Scenic Riverside Experience</h2>
                         <p className="text-lg leading-relaxed mb-10 opacity-90">
-                            Jaan Entertainment Pvt Ltd is widely recognized for its scenic location on the banks of the Krishna River. It features a casual, trendy, and contemporary atmosphere with mostly open-air seating, offering a refreshing breeze and picturesque views, especially after sunset.
+                            Ethree Food Court is widely recognized for its scenic location on the banks of the Krishna River. It features a casual, trendy, and contemporary atmosphere with mostly open-air seating, offering a refreshing breeze and picturesque views, especially after sunset.
                         </p>
                         <Link to="/contact" className="inline-block border-2 border-white px-8 py-3 rounded-lg font-bold hover:bg-white hover:text-riverside-teal transition-all">
                             View Map & Directions

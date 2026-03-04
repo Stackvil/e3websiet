@@ -121,7 +121,7 @@ const PaymentGateway = ({ amount, isOpen, onClose }) => {
                 {/* Header */}
                 <div className="bg-[#1D2B44] text-white p-6 flex justify-between items-start">
                     <div>
-                        <h2 className="text-xl font-bold tracking-tight">Jaan Entertainment Pvt Ltd</h2>
+                        <h2 className="text-xl font-bold tracking-tight">Ethree Food Court</h2>
                         <p className="text-blue-300 text-xs mt-0.5">Secure Checkout · {getLocation()}</p>
                     </div>
                     <div className="text-right">

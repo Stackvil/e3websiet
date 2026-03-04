@@ -1,18 +1,37 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, ParkingCircle, Bus, Info, Send } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const Contact = () => {
+    const [formData, setFormData] = useState({
+        name: '',
+        email: '',
+        message: ''
+    });
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        const phoneNumber = "917036923456";
+        const text = `*New Message from Website*\n\n*Name:* ${formData.name}\n*Email:* ${formData.email}\n*Message:* ${formData.message}`;
+        const encodedText = encodeURIComponent(text);
+        window.open(`https://wa.me/${phoneNumber}?text=${encodedText}`, '_blank');
+    };
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
     return (
         <div className="bg-creamy-white min-h-screen pt-24 pb-12">
             <div className="container mx-auto px-6">
 
                 {/* Contact Header */}
                 <div className="mb-20 text-center max-w-3xl mx-auto">
-                    <span className="text-riverside-teal font-bold uppercase tracking-[0.4em] text-xs mb-4 block underline decoration-sunset-orange decoration-4 underline-offset-8">Visit Jaan Entertainment</span>
+                    <span className="text-riverside-teal font-bold uppercase tracking-[0.4em] text-xs mb-4 block underline decoration-sunset-orange decoration-4 underline-offset-8">Visit Ethree Food Court</span>
                     <h1 className="text-5xl md:text-7xl font-heading font-bold mb-8 text-charcoal-grey">Get in Touch With <br /><span className="text-sunset-orange">The River.</span></h1>
                     <p className="text-lg text-gray-500 font-body">
-                        Located at the heart of Vijayawada's riverfront, Jaan Entertainment Pvt Ltd is easily accessible from any part of the city. We're right opposite the APSRTC Bus Stand.
+                        Located at the heart of Vijayawada's riverfront, Ethree Food Court is easily accessible from any part of the city. We're right opposite the APSRTC Bus Stand.
                     </p>
                 </div>
 
@@ -34,7 +53,7 @@ const Contact = () => {
                                     </a>
                                     <div>
                                         <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Address</p>
-                                        <p className="font-bold text-charcoal-grey leading-relaxed">Opp. APSRTC Bus Stand, Padmavathi Ghat, Krishnalanka, Vijayawada 520013</p>
+                                        <p className="font-bold text-charcoal-grey leading-relaxed">Opposite Pundit Nehru Main Bus Stand, Krishnalanka, Vijayawada – 520013, Andhra Pradesh.</p>
                                     </div>
                                 </div>
 
@@ -71,7 +90,7 @@ const Contact = () => {
                                 <div className="bg-white p-6 rounded-3xl shadow-2xl flex items-center gap-6 max-w-sm">
                                     <img src="/logo.jpeg" alt="E3 Logo" className="w-16 h-16 object-contain rounded-2xl" />
                                     <div>
-                                        <h4 className="font-bold text-lg">Jaan Entertainment Vijayawada</h4>
+                                        <h4 className="font-bold text-lg">Ethree Food Court Vijayawada</h4>
                                         <p className="text-xs text-gray-500 mb-4 font-body">Opp. APSRTC Bus Stand</p>
                                         <a
                                             href="https://maps.app.goo.gl/hFphRTCW5GM6ttLF9"
@@ -120,15 +139,39 @@ const Contact = () => {
                             </p>
                             <div className="space-y-4">
                                 <div className="flex items-center gap-4 text-xl font-bold group cursor-pointer">
-                                    <Mail className="text-white/60 group-hover:text-white transition-colors" /> hello@e3entertainment.in
+                                    <Mail className="text-white/60 group-hover:text-white transition-colors" /> ceo@ethree.in
                                 </div>
                             </div>
                         </div>
-                        <form className="space-y-4 bg-white/10 p-8 rounded-3xl backdrop-blur-md hover:bg-white/15 transition-colors duration-500">
-                            <input type="text" placeholder="Full Name" className="w-full bg-white/10 border border-white/20 rounded-xl px-6 py-4 outline-none focus:ring-2 focus:ring-white/40 transition-all placeholder:text-white/60 hover:bg-white/20" />
-                            <input type="email" placeholder="Email Address" className="w-full bg-white/10 border border-white/20 rounded-xl px-6 py-4 outline-none focus:ring-2 focus:ring-white/40 transition-all placeholder:text-white/60 hover:bg-white/20" />
-                            <textarea placeholder="Your Message" rows="4" className="w-full bg-white/10 border border-white/20 rounded-xl px-6 py-4 outline-none focus:ring-2 focus:ring-white/40 transition-all placeholder:text-white/60 hover:bg-white/20" />
-                            <button className="w-full bg-white text-sunset-orange py-4 rounded-xl font-bold uppercase tracking-[0.2em] hover:bg-opacity-90 transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-xl flex items-center justify-center gap-3">
+                        <form onSubmit={handleSubmit} className="space-y-4 bg-white/10 p-8 rounded-3xl backdrop-blur-md hover:bg-white/15 transition-colors duration-500">
+                            <input
+                                type="text"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                placeholder="Full Name"
+                                required
+                                className="w-full bg-white/10 border border-white/20 rounded-xl px-6 py-4 outline-none focus:ring-2 focus:ring-white/40 transition-all placeholder:text-white/60 hover:bg-white/20"
+                            />
+                            <input
+                                type="email"
+                                name="email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                placeholder="Email Address"
+                                required
+                                className="w-full bg-white/10 border border-white/20 rounded-xl px-6 py-4 outline-none focus:ring-2 focus:ring-white/40 transition-all placeholder:text-white/60 hover:bg-white/20"
+                            />
+                            <textarea
+                                name="message"
+                                value={formData.message}
+                                onChange={handleChange}
+                                placeholder="Your Message"
+                                rows="4"
+                                required
+                                className="w-full bg-white/10 border border-white/20 rounded-xl px-6 py-4 outline-none focus:ring-2 focus:ring-white/40 transition-all placeholder:text-white/60 hover:bg-white/20"
+                            />
+                            <button type="submit" className="w-full bg-white text-sunset-orange py-4 rounded-xl font-bold uppercase tracking-[0.2em] hover:bg-opacity-90 transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-xl flex items-center justify-center gap-3">
                                 Send Message <Send size={18} />
                             </button>
                         </form>

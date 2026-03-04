@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ShoppingCart, MapPin, Clock, Info, Ticket, Facebook, Instagram, Youtube, Twitter, UserRound, Phone } from 'lucide-react';
+import { Menu, X, ShoppingCart, MapPin, Clock, Info, Ticket, Facebook, Instagram, Youtube, Twitter, UserRound, Phone, Mail } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cart from '../Cart';
 import Logo from '../Logo';
@@ -59,10 +59,14 @@ const Header = () => {
                             <motion.div
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
-                                className="w-10 h-10 rounded-full flex items-center justify-center bg-[#1D2B44] text-white shadow-md border-2 border-white relative group transition-all duration-300 pointer-events-auto"
+                                className="w-10 h-10 rounded-full flex items-center justify-center bg-[#1D2B44] text-white shadow-md border-2 border-white relative group transition-all duration-300 pointer-events-auto overflow-hidden"
                                 title={displayName}
                             >
-                                <UserRound size={22} className="relative z-10 transition-transform group-hover:scale-110" />
+                                <img
+                                    src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${user.avatar_seed || user.email || user.mobile}`}
+                                    alt="Avatar"
+                                    className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                                />
                             </motion.div>
                         ) : 'Login'}
                     </Link>
@@ -88,6 +92,18 @@ const Header = () => {
                             Book Ride <Ticket size={18} />
                         </Link>
                     )}
+
+                    {/* Ethree Food Court Logo at the end */}
+                    <div className="hidden md:flex flex-col items-center gap-1 pl-4 border-l border-white/10 ml-2">
+                        <img
+                            src="/jaan logo.jpeg"
+                            alt="Ethree Food Court Logo"
+                            className="h-14 w-auto object-contain rounded-md"
+                        />
+                        <p className="text-[10px] uppercase tracking-widest font-bold text-white/40">
+                            powered by
+                        </p>
+                    </div>
                 </nav>
 
                 {/* Mobile Actions */}
@@ -132,9 +148,13 @@ const Header = () => {
                             <Link to={user ? (user.role === 'admin' ? '/admin' : '/profile') : '/login'} onClick={() => setIsOpen(false)} className="text-lg font-semibold flex items-center gap-3 text-charcoal-grey">
                                 {user && (
                                     <div
-                                        className="w-8 h-8 rounded-full flex items-center justify-center bg-[#1D2B44] text-white"
+                                        className="w-8 h-8 rounded-full flex items-center justify-center bg-[#1D2B44] text-white overflow-hidden border border-white/20"
                                     >
-                                        <UserRound size={16} />
+                                        <img
+                                            src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${user.avatar_seed || user.email || user.mobile}`}
+                                            alt="Avatar"
+                                            className="w-full h-full object-cover"
+                                        />
                                     </div>
                                 )}
                                 {user ? (user.role === 'admin' ? 'Admin' : (user.name || 'User')) : 'Login'}
@@ -163,7 +183,7 @@ const FooterInfoBar = ({ isAdmin }) => {
                 {/* </div> */}
                 <a href="https://maps.app.goo.gl/hFphRTCW5GM6ttLF9" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:underline hover:text-riverside-teal transition-colors">
                     <MapPin size={14} className="text-riverside-teal" />
-                    <span>Location: <span className="font-bold">Opposite APSRTC Bus Stand, Krishnalanka, Vijayawada – 520013, Andhra Pradesh. </span></span>
+                    <span>Location: <span className="font-bold">Opposite Pundit Nehru Main Bus Stand, Krishnalanka, Vijayawada – 520013, Andhra Pradesh. </span></span>
                 </a>
                 <div className="flex items-center gap-2">
                     <Clock size={14} className="text-green-400" />
@@ -178,6 +198,7 @@ import BottomNav from './BottomNav';
 
 const Layout = ({ children }) => {
     const location = useLocation();
+    const [showDevContact, setShowDevContact] = useState(false);
     const isAdmin = location.pathname.startsWith('/admin');
     const [legalDoc, setLegalDoc] = useState(null);
 
@@ -194,7 +215,7 @@ const Layout = ({ children }) => {
                             <Logo className="scale-90 origin-left transition-transform group-hover:scale-95" />
                         </Link>
                         <p className="text-gray-500 max-w-sm leading-relaxed text-sm font-medium">
-                            Eat, Enjoy, and Entertainment - Vijayawada's premier open-air family hub on the banks of Krishna River. Experience the ultimate outdoor experience.
+                            Eat, Enjoy, and Entertain - Vijayawada's premier open-air family hub on the banks of Krishna River. Experience the ultimate outdoor experience.
                         </p>
                     </div>
                     <div>
@@ -241,11 +262,59 @@ const Layout = ({ children }) => {
                 <div className="container mx-auto mt-16 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-8">
                     <div className="flex flex-col gap-2">
                         <p className="text-gray-400 text-[11px] font-medium flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span>© {new Date().getFullYear()} <span className="font-black text-charcoal-grey">Jaan Entertainment Pvt Ltd</span>.</span>
+                            <span>© {new Date().getFullYear()} <span className="font-black text-charcoal-grey">Ethree Food Court</span>.</span>
                             <span className="hidden sm:inline text-gray-200">|</span>
-                            <span className="flex items-center gap-2 px-3 py-1 bg-gray-50 border border-gray-100 rounded-full hover:bg-white hover:border-sunset-orange/30 group transition-all duration-300">
-                                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Developed by</span>
-                                <a href="https://www.stackvil.com/" target="_blank" rel="noopener noreferrer" className="text-[11px] font-black text-gray-600 group-hover:text-sunset-orange transition-colors">Stackvil Technologies Pvt Ltd</a>
+                            <span
+                                className="relative flex items-center gap-2 px-3 py-1 bg-gray-50 border border-gray-100 rounded-full hover:bg-white hover:border-sunset-orange/30 group transition-all duration-300"
+                                onMouseEnter={() => setShowDevContact(true)}
+                                onMouseLeave={() => setShowDevContact(false)}
+                            >
+                                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest text-nowrap">Developed by</span>
+                                <span className="text-[11px] font-black text-gray-600 group-hover:text-sunset-orange transition-colors cursor-default text-nowrap">Stackvil Technologies Pvt Ltd</span>
+
+                                <AnimatePresence>
+                                    {showDevContact && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                                            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                            className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 min-w-[220px] z-[100]"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            <div className="flex flex-col gap-3">
+                                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 text-center">Contact Developer</p>
+                                                <a
+                                                    href="https://wa.me/918919079058"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="flex items-center gap-3 p-3 rounded-xl bg-green-50 text-green-600 hover:bg-green-600 hover:text-white transition-all duration-300 group/link text-left"
+                                                >
+                                                    <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center group-hover/link:bg-white/20 transition-colors">
+                                                        <Phone size={16} />
+                                                    </div>
+                                                    <div className="flex flex-col">
+                                                        <span className="text-xs font-bold leading-tight">WhatsApp</span>
+                                                        <span className="text-[10px] opacity-70">89190 79058</span>
+                                                    </div>
+                                                </a>
+                                                <a
+                                                    href="mailto:stackvil@gmail.com"
+                                                    className="flex items-center gap-3 p-3 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all duration-300 group/link text-left"
+                                                >
+                                                    <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center group-hover/link:bg-white/20 transition-colors">
+                                                        <Mail size={16} />
+                                                    </div>
+                                                    <div className="flex flex-col">
+                                                        <span className="text-xs font-bold leading-tight">Email</span>
+                                                        <span className="text-[10px] opacity-70">stackvil@gmail.com</span>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            {/* Arrow */}
+                                            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-8 border-transparent border-t-white" />
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </span>
                         </p>
                         <p className="text-gray-400 text-[10px] font-medium italic opacity-80">
