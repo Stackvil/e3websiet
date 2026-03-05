@@ -214,7 +214,7 @@ const Layout = ({ children }) => {
                             <Logo className="scale-90 origin-left transition-transform group-hover:scale-95" />
                         </Link>
                         <p className="text-gray-500 max-w-sm leading-relaxed text-sm font-medium">
-                            Eat, Enjoy and Entertain - Vijayawada's premier open-air family hub on the banks of Krishna River. Experience the ultimate outdoor experience.
+                            Eat, Enjoy and Entertain - Vijayawada's premier open-air family hub on the banks of River Krishna . Experience the ultimate outdoor experience.
                         </p>
                     </div>
                     <div>
