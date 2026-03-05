@@ -15,7 +15,7 @@ const Footer = () => {
                     <div className="lg:col-span-2">
                         <div className="flex items-center gap-4 mb-10">
                             <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center font-black text-bg-deep text-3xl shadow-2xl shadow-primary/20">
-                                E3
+                                ETHREE
                             </div>
                             <span className="font-bold text-4xl tracking-tighter">ETHREE</span>
                         </div>

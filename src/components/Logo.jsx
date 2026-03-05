@@ -12,7 +12,7 @@ const Logo = ({ className }) => {
             >
                 <img
                     src="/logo.jpeg"
-                    alt="E3 Logo"
+                    alt="ETHREE Logo"
                     className="w-full h-full object-contain rounded-lg"
                 />
             </motion.div>
