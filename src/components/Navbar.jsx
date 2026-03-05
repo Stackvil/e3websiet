@@ -217,11 +217,11 @@ const Navbar = () => {
                     <div className="hidden lg:flex flex-col items-center gap-1 pl-4 border-l border-white/10 ml-2">
                         <img
                             src="/jaan logo.jpeg"
-                            alt="Ethree Food Court Logo"
-                            className="h-14 w-auto object-contain rounded-md"
+                            alt="Jaan Entertainment Logo"
+                            className="h-20 w-auto object-contain rounded-md"
                         />
                         <p className="text-[10px] uppercase tracking-widest font-bold text-white/40">
-                            powered by
+                            powered by <span className="text-white">Jaan Entertainment Pvt Ltd</span>
                         </p>
                     </div>
                 </div>

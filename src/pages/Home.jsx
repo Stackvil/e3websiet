@@ -69,18 +69,18 @@ const Home = () => {
                         transition={{ duration: 0.8 }}
                         className="w-full text-center mb-6"
                     >
-                        <h1 className="text-2xl md:text-3xl font-heading font-bold text-white mb-2 leading-tight">
-                            Start Booking Your Fun
+                        <h1 className="text-2xl md:text-3xl font-heading font-black text-white mb-2 leading-tight uppercase tracking-tight">
+                            Let the fun Begin -- <span className="text-sunset-orange">Start Booking Now</span>
                         </h1>
-                        <p className="text-slate-300 text-sm">Select a ride below to book instantly</p>
+                        <p className="text-slate-300 text-sm font-medium">Select your favourite ride to book instantly and claim your points</p>
                     </motion.div>
 
                     <div className="w-full">
                         {/* Changed grid-cols-3 to grid-cols-2 for better mobile layout */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
                             {isLoading ? (
-                                // Show 8 skeletons while loading
-                                [...Array(8)].map((_, i) => (
+                                // Show 12 skeletons while loading (enough to fill a few rows on most screens)
+                                [...Array(12)].map((_, i) => (
                                     <RideSkeleton key={i} />
                                 ))
                             ) : (
@@ -141,9 +141,14 @@ const Home = () => {
                         <p className="text-lg leading-relaxed mb-10 opacity-90">
                             Ethree Food Court is widely recognized for its scenic location on the banks of the Krishna River. It features a casual, trendy, and contemporary atmosphere with mostly open-air seating, offering a refreshing breeze and picturesque views, especially after sunset.
                         </p>
-                        <Link to="/contact" className="inline-block border-2 border-white px-8 py-3 rounded-lg font-bold hover:bg-white hover:text-riverside-teal transition-all">
+                        <a
+                            href="https://www.google.com/maps/place/Ethree/@16.5069905,80.6153581,17z/data=!3m1!4b1!4m6!3m5!1s0x3a35f16664688a5b:0xf7ddbb831382e27b!8m2!3d16.5069905!4d80.6153581!16s%2Fg%2F11hdjzzg1w?entry=tts&g_ep=EgoyMDI2MDIwNC4wIPu8ASoASAFQAw%3D%3D&skid=ddb4bfa4-69ab-464d-af82-d1c84200f531"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block border-2 border-white px-8 py-3 rounded-lg font-bold hover:bg-white hover:text-riverside-teal transition-all"
+                        >
                             View Map & Directions
-                        </Link>
+                        </a>
                     </div>
                 </div>
             </section>

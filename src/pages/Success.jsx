@@ -217,8 +217,8 @@ const Success = () => {
                                             <p className="font-bold text-lg leading-none uppercase">ETHREE FOOD COURT</p>
                                         </div>
                                     </div>
-                                    <p className="text-gray-400 text-xs">Opp. APSRTC Bus Stand, Padmavathi Ghat,</p>
-                                    <p className="text-gray-400 text-xs">Vijayawada, AP – 520013</p>
+                                    <p className="text-gray-400 text-xs">Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand,</p>
+                                    <p className="text-gray-400 text-xs">Krishnalanka, VIJAYAWADA - 520 013, Andhra Pradesh</p>
                                     <p className="text-gray-400 text-xs mt-1">📞 +91 70369 23456</p>
                                 </div>
                                 <div className="text-right">
@@ -254,7 +254,7 @@ const Success = () => {
                                         <p className="text-xs text-gray-400 uppercase tracking-widest font-bold mb-1 flex items-center gap-1">
                                             <MapPin size={12} /> Venue
                                         </p>
-                                        <p className="font-bold text-charcoal-grey text-[11px] leading-tight">Opp. APSRTC Bus Stand, Padmavathi Ghat, Krishnalanka, Vijayawada 520013</p>
+                                        <p className="font-bold text-charcoal-grey text-[11px] leading-tight">ETHREE FOOD COURT, Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA 520 013</p>
                                     </div>
                                     <div className="bg-gray-50 rounded-2xl p-4">
                                         <p className="text-xs text-gray-400 uppercase tracking-widest font-bold mb-1 flex items-center gap-1">

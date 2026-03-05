@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { X, Minus, Plus, ShoppingBag, Trash2, ArrowRight } from 'lucide-react';
 import useStore from '../store/useStore';
 import { API_URL } from '../config/api';
@@ -127,7 +128,7 @@ const Cart = () => {
                                             </div>
                                             <div>
                                                 <h2 className="text-2xl font-heading font-bold">Your Order</h2>
-                                                <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">{cart.length} Stalls Selected</p>
+                                                <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">{cart.length} Rides Selected</p>
                                             </div>
                                         </div>
                                         <button onClick={toggleCart} className="p-2 hover:bg-gray-200 rounded-xl transition-all">
@@ -141,12 +142,13 @@ const Cart = () => {
                                             <div className="h-full flex flex-col items-center justify-center text-center opacity-40">
                                                 <ShoppingBag size={80} className="mb-6" />
                                                 <p className="text-xl font-bold uppercase tracking-tighter">Your cart is empty</p>
-                                                <button
+                                                <Link
+                                                    to="/"
                                                     onClick={toggleCart}
                                                     className="mt-6 text-sunset-orange font-bold underline"
                                                 >
-                                                    Browse Stalls
-                                                </button>
+                                                    Browse Rides
+                                                </Link>
                                             </div>
                                         ) : (
                                             cart.map((item) => (

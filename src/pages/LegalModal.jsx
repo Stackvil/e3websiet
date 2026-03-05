@@ -14,6 +14,22 @@ import {
     AlertCircle,
     UserCheck,
     Store,
+    Cookie,
+    Share2,
+    History,
+    ThumbsUp,
+    Phone,
+    Mail,
+    UserCog,
+    CreditCard,
+    FileText,
+    Ban,
+    Copyright,
+    AlertTriangle,
+    RotateCcw,
+    Globe,
+    Power,
+    Gavel,
     X
 } from 'lucide-react';
 
@@ -102,7 +118,7 @@ const PrivacyContent = () => (
     <div className="space-y-4">
         <FadeIn delay={0.1}>
             <p className="text-sm text-gray-500 mb-4 leading-relaxed">
-                <span className="font-bold text-charcoal-grey">ethree</span> protects any information you give when visiting the Website. Effective from May 1st, 2019.
+                <span className="font-bold text-charcoal-grey uppercase tracking-wider">Ethree Food Court</span> protects any information you give when visiting the Website. Effective from May 1st, 2019.
             </p>
         </FadeIn>
 
@@ -140,59 +156,233 @@ const PrivacyContent = () => (
                     ].map((text, i) => (
                         <div key={i} className="flex gap-2 items-start">
                             <span className="w-4 h-4 rounded-full bg-orange-100 flex items-center justify-center text-sunset-orange font-bold text-[9px] shrink-0 mt-0.5">{i + 1}</span>
-                            <p className="text-[11px]">{text}</p>
+                            <p className="text-[11px] font-medium text-charcoal-grey/80">{text}</p>
                         </div>
                     ))}
                 </div>
             </SectionCard>
         </FadeIn>
-    </div>
-);
-
-const TermsContent = () => (
-    <div className="space-y-4">
-        <FadeIn delay={0.1}>
-            <p className="text-sm text-gray-500 mb-4 leading-relaxed">
-                Usage of <span className="font-bold text-charcoal-grey">ethree.in</span> is subject to these Terms. Acceptance is implied by using the site.
-            </p>
-        </FadeIn>
 
         <div className="grid md:grid-cols-2 gap-4">
-            <FadeIn delay={0.2}>
-                <SectionCard icon={Scale} title="Obligations" className="h-full">
+            <FadeIn delay={0.5}>
+                <SectionCard icon={UserCog} title="User Rights" className="h-full">
                     <p className="text-[11px]">
-                        Use for lawful purposes only. You must provide accurate info and keep your login credentials secure.
+                        You can access, correct, or request deletion of your data. We respect your right to privacy as per latest guidelines.
                     </p>
                 </SectionCard>
             </FadeIn>
 
-            <FadeIn delay={0.3}>
-                <SectionCard icon={LinkIcon} title="Content" className="h-full">
+            <FadeIn delay={0.6}>
+                <SectionCard icon={Cookie} title="Cookies" className="h-full">
                     <p className="text-[11px]">
-                        Materials are for PERSONAL USE ONLY. No data mining or scraping. We aren't responsible for external links.
+                        We use cookies to enhance your experience. You can choose to accept or decline cookies through your browser settings.
                     </p>
                 </SectionCard>
             </FadeIn>
         </div>
 
-        <FadeIn delay={0.4}>
-            <SectionCard icon={AlertCircle} title="Liability & Refunds">
-                <div className="space-y-3">
-                    <div className="grid grid-cols-2 gap-4">
-                        <p className="text-[11px]"><strong>Indemnity:</strong> You hold us harmless from claims arising from your site usage.</p>
-                        <p className="text-[11px]"><strong>Risk:</strong> Service use is at your own risk. We offer no guarantees of error-free service.</p>
+        <div className="grid md:grid-cols-2 gap-4">
+            <FadeIn delay={0.7}>
+                <SectionCard icon={Share2} title="Data Sharing" className="h-full">
+                    <p className="text-[11px]">
+                        We share data with trusted service providers only. We don't share with third parties for their marketing without consent.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+
+            <FadeIn delay={0.8}>
+                <SectionCard icon={History} title="Data Retention" className="h-full">
+                    <p className="text-[11px]">
+                        We store data only as long as necessary for the purpose it was collected or as required by regulatory policies.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+        </div>
+
+
+        <div className="grid md:grid-cols-2 gap-4">
+            <FadeIn delay={1.0}>
+                <SectionCard icon={ThumbsUp} title="Consent" className="h-full">
+                    <p className="text-[11px]">
+                        By using <span className="font-bold">Ethree Food Court</span>, you consent to our policy. You can withdraw consent at any time.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+
+            <FadeIn delay={1.1}>
+                <SectionCard icon={Building} title="Contact Info" className="h-full">
+                    <div className="space-y-1.5">
+                        <div className="flex items-center gap-2 text-[11px]">
+                            <Mail size={12} className="text-riverside-teal" />
+                            <span>ceo@ethree.in</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-[11px]">
+                            <Phone size={12} className="text-riverside-teal" />
+                            <span>+91 70369 23456</span>
+                        </div>
                     </div>
-                    <div className="bg-red-50/50 p-3 rounded-xl border border-red-100/50">
-                        <p className="text-[11px] font-bold text-red-700 flex items-center gap-2 mb-1">
-                            <AlertCircle size={14} /> Refund & Return Policy
-                        </p>
-                        <p className="text-[10px] text-gray-600 leading-relaxed italic">
-                            "All bookings and purchases are final. We maintain a strict no-refund and no-return policy once a service has been booked, food has been served, or entry has been granted. Please double-check your order before proceeding."
-                        </p>
-                    </div>
-                </div>
+                </SectionCard>
+            </FadeIn>
+        </div>
+    </div>
+);
+
+const TermsContent = () => (
+    <div className="space-y-4">
+        {/* 1. Introduction */}
+        <FadeIn delay={0.1}>
+            <p className="text-sm text-gray-500 mb-4 leading-relaxed">
+                Usage of <span className="font-bold text-charcoal-grey uppercase tracking-wider">Ethree Food Court</span> (ethree.in) is subject to these Terms & Conditions. Acceptance is implied by using the site.
+            </p>
+        </FadeIn>
+
+        <div className="grid md:grid-cols-2 gap-4">
+            {/* 2. Eligibility */}
+            <FadeIn delay={0.2}>
+                <SectionCard icon={UserCheck} title="Eligibility" className="h-full">
+                    <p className="text-[11px]">
+                        You must be at least 18 years old or visiting under parental supervision. You represent that you have the legal capacity to enter into a binding agreement.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+
+            {/* 3. User Obligations */}
+            <FadeIn delay={0.3}>
+                <SectionCard icon={Scale} title="User Obligations" className="h-full">
+                    <p className="text-[11px]">
+                        Use for lawful purposes only. You must provide accurate info and keep your login credentials secure. Do not share your account.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-4">
+            {/* 4. Account Responsibility */}
+            <FadeIn delay={0.4}>
+                <SectionCard icon={Lock} title="Account Responsibility" className="h-full">
+                    <p className="text-[11px]">
+                        You are responsible for all activities that occur under your account. Notify us immediately of any unauthorized use or security breach.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+
+            {/* 5. Payments & Transactions */}
+            <FadeIn delay={0.5}>
+                <SectionCard icon={CreditCard} title="Payments & Transactions" className="h-full">
+                    <p className="text-[11px]">
+                        All payments are processed securely via Razorpay. Prices are inclusive of applicable GST. Transactions are final once confirmed.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-4">
+            {/* 6. Content Usage */}
+            <FadeIn delay={0.6}>
+                <SectionCard icon={FileText} title="Content Usage" className="h-full">
+                    <p className="text-[11px]">
+                        Materials are for PERSONAL USE ONLY. No data mining or scraping. We aren't responsible for accuracy of third-party menu descriptions.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+
+            {/* 7. Prohibited Activities */}
+            <FadeIn delay={0.7}>
+                <SectionCard icon={Ban} title="Prohibited Activities" className="h-full">
+                    <p className="text-[11px]">
+                        No hacking, reverse-engineering, or using automated tools to access the site. Do not post offensive or illegal content.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-4">
+            {/* 8. Intellectual Property */}
+            <FadeIn delay={0.8}>
+                <SectionCard icon={Copyright} title="Intellectual Property" className="h-full">
+                    <p className="text-[11px]">
+                        All site content, including the Ethree logo, text, and graphics, is the property of Jaan Entertainment Pvt Ltd and protected by IP laws.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+
+            {/* 9. Privacy Policy Reference */}
+            <FadeIn delay={0.9}>
+                <SectionCard icon={Shield} title="Privacy Policy Reference" className="h-full">
+                    <p className="text-[11px]">
+                        Your use of our platform is also governed by our Privacy Policy, which details how we collect and manage your data.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+        </div>
+
+        {/* 10. Liability Limitation */}
+        <FadeIn delay={1.0}>
+            <SectionCard icon={AlertTriangle} title="Liability Limitation">
+                <p className="text-[11px]">
+                    We are not liable for any indirect, incidental, or consequential damages arising from site usage or service interruptions. Use is at your own risk.
+                </p>
             </SectionCard>
         </FadeIn>
+
+        {/* 11. Refund Policy */}
+        <FadeIn delay={1.1}>
+            <div className="bg-red-50/50 p-4 rounded-2xl border border-red-100/50">
+                <p className="text-[12px] font-bold text-red-700 flex items-center gap-2 mb-2">
+                    <RotateCcw size={16} /> Refund & Return Policy
+                </p>
+                <p className="text-[11px] text-gray-600 leading-relaxed italic">
+                    "All bookings and purchases are final. We maintain a strict no-refund and no-return policy once a service has been booked, food has been served, or entry has been granted. Please double-check your order before proceeding."
+                </p>
+            </div>
+        </FadeIn>
+
+        <div className="grid md:grid-cols-2 gap-4">
+            {/* 12. Service Availability */}
+            <FadeIn delay={1.2}>
+                <SectionCard icon={Globe} title="Service Availability" className="h-full">
+                    <p className="text-[11px]">
+                        We strive for 24/7 uptime but do not guarantee uninterrupted access. We reserve the right to perform maintenance without prior notice.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+
+            {/* 13. Termination */}
+            <FadeIn delay={1.3}>
+                <SectionCard icon={Power} title="Termination" className="h-full">
+                    <p className="text-[11px]">
+                        We reserve the right to suspend or terminate your account at our sole discretion if these terms are violated.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-4">
+            {/* 14. Governing Law */}
+            <FadeIn delay={1.4}>
+                <SectionCard icon={Gavel} title="Governing Law" className="h-full">
+                    <p className="text-[11px]">
+                        These terms are governed by the laws of India. Any disputes are subject to the exclusive jurisdiction of the courts in Vijayawada.
+                    </p>
+                </SectionCard>
+            </FadeIn>
+
+            {/* 15. Contact Information */}
+            <FadeIn delay={1.5}>
+                <SectionCard icon={Building} title="Contact Information" className="h-full">
+                    <div className="space-y-1.5">
+                        <div className="flex items-center gap-2 text-[11px]">
+                            <Mail size={12} className="text-riverside-teal" />
+                            <span>ceo@ethree.in</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-[11px]">
+                            <Phone size={12} className="text-riverside-teal" />
+                            <span>+91 70369 23456</span>
+                        </div>
+                    </div>
+                </SectionCard>
+            </FadeIn>
+        </div>
     </div>
 );
 
@@ -207,7 +397,7 @@ const LegalModal = ({ doc, onClose }) => {
     const contentMap = {
         'about': { title: 'About Us', icon: Info, component: <AboutContent /> },
         'privacy': { title: 'Privacy Policy', icon: Shield, component: <PrivacyContent /> },
-        'terms': { title: 'Terms of Use', icon: Book, component: <TermsContent /> }
+        'terms': { title: 'Terms & Conditions', icon: Book, component: <TermsContent /> }
     };
 
     const currentDoc = contentMap[doc] || contentMap['about'];

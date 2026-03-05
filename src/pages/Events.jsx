@@ -9,7 +9,7 @@ import { formatTime12h } from '../utils/timeUtils';
 const EVENT_SPACE = {
     id: 1,
     name: 'Celebration Zone',
-    capacity: '20–50 People',
+    capacity: '5–15 People',
     price: 1000,
     image: '/event%20place.webp',
     description: 'A versatile open space perfect for birthdays and casual parties.'
@@ -208,7 +208,7 @@ const Events = ({ location = 'E3' }) => {
                         {/* Header */}
                         <div className="mb-10">
                             <span className="text-sunset-orange font-bold uppercase tracking-[0.3em] text-xs mb-4 block">
-                                {location} · Event Space
+                                {location === 'E3' ? 'ETHREE' : location} Event Space
                             </span>
                             <h1 className="text-5xl font-heading font-bold mb-4">
                                 Host Your Special<br />
@@ -240,7 +240,7 @@ const Events = ({ location = 'E3' }) => {
                                     <div className="flex gap-3">
                                         <div className="flex items-center gap-2 bg-gray-50 px-4 py-2 rounded-xl border border-gray-100 text-sm">
                                             <User className="text-sunset-orange" size={16} />
-                                            <span className="font-bold text-charcoal-grey">{selectedRoom.capacity || '20–50 People'}</span>
+                                            <span className="font-bold text-charcoal-grey">{selectedRoom.capacity || '5–15 People'}</span>
                                         </div>
                                         <div className="flex items-center gap-2 bg-teal-50 px-4 py-2 rounded-xl border border-teal-100 text-riverside-teal text-sm">
                                             <CheckCircle2 size={16} />
@@ -423,7 +423,7 @@ const Events = ({ location = 'E3' }) => {
                                             placeholder="e.g. 25"
                                             required
                                             min="1"
-                                            max="50"
+                                            max="15"
                                             className="w-full bg-white/10 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:ring-2 focus:ring-sunset-orange outline-none hover:bg-white/20 transition-all"
                                             value={guestCount}
                                             onChange={e => setGuestCount(e.target.value)}

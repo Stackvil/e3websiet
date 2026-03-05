@@ -60,7 +60,7 @@ const Footer = () => {
                             <a href="https://maps.app.goo.gl/hFphRTCW5GM6ttLF9" target="_blank" rel="noopener noreferrer" className="flex gap-4 hover:text-primary transition-colors">
                                 <MapPin className="text-primary flex-shrink-0" size={20} />
                                 <span className="text-text-secondary text-sm leading-relaxed">
-                                    Opp. APSRTC Bus Stand, Padmavathi Ghat, Vijayawada, AP 520013
+                                    ETHREE FOOD COURT, Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA - 520 013, Andhra Pradesh
                                 </span>
                             </a>
                             <div className="flex items-center gap-4">

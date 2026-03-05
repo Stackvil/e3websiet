@@ -31,7 +31,7 @@ const Contact = () => {
                     <span className="text-riverside-teal font-bold uppercase tracking-[0.4em] text-xs mb-4 block underline decoration-sunset-orange decoration-4 underline-offset-8">Visit Ethree Food Court</span>
                     <h1 className="text-5xl md:text-7xl font-heading font-bold mb-8 text-charcoal-grey">Get in Touch With <br /><span className="text-sunset-orange">The River.</span></h1>
                     <p className="text-lg text-gray-500 font-body">
-                        Located at the heart of Vijayawada's riverfront, Ethree Food Court is easily accessible from any part of the city. We're right opposite the APSRTC Bus Stand.
+                        Located at the heart of Vijayawada's riverfront, Ethree Food Court is easily accessible from any part of the city. We're right at Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand.
                     </p>
                 </div>
 
@@ -53,7 +53,7 @@ const Contact = () => {
                                     </a>
                                     <div>
                                         <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Address</p>
-                                        <p className="font-bold text-charcoal-grey leading-relaxed">Opposite Pundit Nehru Main Bus Stand, Krishnalanka, Vijayawada – 520013, Andhra Pradesh.</p>
+                                        <p className="font-bold text-charcoal-grey leading-relaxed">ETHREE FOOD COURT, Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA - 520 013, Andhra Pradesh</p>
                                     </div>
                                 </div>
 
@@ -69,7 +69,7 @@ const Contact = () => {
                                     <Clock className="text-riverside-teal shrink-0" size={28} />
                                     <div>
                                         <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Operating Hours</p>
-                                        <p className="font-bold text-charcoal-grey">Daily: 9:00 AM – 11:00 PM</p>
+                                        <p className="font-bold text-charcoal-grey">Daily: 9 AM – 12 AM</p>
                                     </div>
                                 </div>
                             </div>
@@ -91,7 +91,7 @@ const Contact = () => {
                                     <img src="/logo.jpeg" alt="E3 Logo" className="w-16 h-16 object-contain rounded-2xl" />
                                     <div>
                                         <h4 className="font-bold text-lg">Ethree Food Court Vijayawada</h4>
-                                        <p className="text-xs text-gray-500 mb-4 font-body">Opp. APSRTC Bus Stand</p>
+                                        <p className="text-xs text-gray-500 mb-4 font-body">Opp: Pandit Nehru Main Bus Stand</p>
                                         <a
                                             href="https://maps.app.goo.gl/hFphRTCW5GM6ttLF9"
                                             target="_blank"
@@ -105,23 +105,14 @@ const Contact = () => {
                             </div>
                         </div>
 
-                        <div className="grid md:grid-cols-2 gap-8">
-                            <div className="bg-white p-8 rounded-[2rem] border border-gray-100 flex items-center gap-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-riverside-teal/30 group">
-                                <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center text-charcoal-grey group-hover:bg-riverside-teal group-hover:text-white transition-colors">
-                                    <ParkingCircle size={32} />
-                                </div>
-                                <div>
-                                    <h4 className="font-bold">Managed Parking</h4>
-                                    <p className="text-sm text-gray-400">Fixed rate of ₹30 for all vehicles.</p>
-                                </div>
-                            </div>
-                            <div className="bg-white p-8 rounded-[2rem] border border-gray-100 flex items-center gap-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-riverside-teal/30 group">
+                        <div className="flex justify-center">
+                            <div className="bg-white p-8 rounded-[2rem] border border-gray-100 flex items-center gap-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-riverside-teal/30 group max-w-md w-full">
                                 <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center text-charcoal-grey group-hover:bg-riverside-teal group-hover:text-white transition-colors">
                                     <Bus size={32} />
                                 </div>
                                 <div>
                                     <h4 className="font-bold">Public Transport</h4>
-                                    <p className="text-sm text-gray-400">Right opposite the main PNBS hub.</p>
+                                    <p className="text-sm text-gray-400">Right opposite to Pandit Nehru Main Bus Stand (PNBS)</p>
                                 </div>
                             </div>
                         </div>

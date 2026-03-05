@@ -76,9 +76,6 @@ const RideCard = ({ ride }) => {
                         )}
                     </div>
                 )}
-                <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-md px-2 py-1 rounded-lg text-sm font-bold text-sunset-orange border border-sunset-orange/50 shadow-lg">
-                    {typeof ride.price === 'number' ? `₹${ride.price}` : ride.price}
-                </div>
                 {ride.status === 'closed' && (
                     <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center z-10">
                         <p className="text-white font-bold bg-red-500/80 px-4 py-2 rounded-lg text-sm transform -rotate-12 border border-red-400">CLOSED</p>
@@ -91,9 +88,12 @@ const RideCard = ({ ride }) => {
                 )}
             </div>
 
-            <div className="p-2 md:p-1.5 flex flex-col h-[40%] justify-between bg-white">
+            <div className="p-3 md:p-4 flex flex-col h-[40%] justify-between bg-white">
                 <div className="flex flex-col items-center justify-center">
                     <h3 className="text-charcoal-grey font-bold leading-tight text-center text-sm">{ride.name || ride.title}</h3>
+                    <p className="font-heading font-black text-sunset-orange text-lg mt-1">
+                        {typeof ride.price === 'number' ? `₹${ride.price}` : ride.price}
+                    </p>
                 </div>
 
                 <div className="space-y-1.5 w-full flex-shrink-0 mt-2 md:mt-0">

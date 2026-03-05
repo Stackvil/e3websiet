@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ShoppingCart, MapPin, Clock, Info, Ticket, Facebook, Instagram, Youtube, Twitter, UserRound, Phone, Mail } from 'lucide-react';
+import { Menu, X, ShoppingCart, MapPin, Clock, Info, Ticket, Facebook, Instagram, Youtube, Twitter, UserRound, Phone, Mail, Globe } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cart from '../Cart';
 import Logo from '../Logo';
@@ -97,11 +97,11 @@ const Header = () => {
                     <div className="hidden md:flex flex-col items-center gap-1 pl-4 border-l border-white/10 ml-2">
                         <img
                             src="/jaan logo.jpeg"
-                            alt="Ethree Food Court Logo"
-                            className="h-14 w-auto object-contain rounded-md"
+                            alt="Jaan Entertainment Logo"
+                            className="h-20 w-auto object-contain rounded-md"
                         />
                         <p className="text-[10px] uppercase tracking-widest font-bold text-white/40">
-                            powered by
+                            powered by <span className="text-white">Jaan Entertainment Pvt Ltd</span>
                         </p>
                     </div>
                 </nav>
@@ -183,18 +183,17 @@ const FooterInfoBar = ({ isAdmin }) => {
                 {/* </div> */}
                 <a href="https://maps.app.goo.gl/hFphRTCW5GM6ttLF9" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:underline hover:text-riverside-teal transition-colors">
                     <MapPin size={14} className="text-riverside-teal" />
-                    <span>Location: <span className="font-bold">Opposite Pundit Nehru Main Bus Stand, Krishnalanka, Vijayawada – 520013, Andhra Pradesh. </span></span>
+                    <span>Location: <span className="font-bold">ETHREE FOOD COURT, Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA - 520 013, Andhra Pradesh</span></span>
                 </a>
                 <div className="flex items-center gap-2">
                     <Clock size={14} className="text-green-400" />
-                    <span>Status: <span className="font-bold uppercase">Open Now</span> until 12 PM</span>
+                    <span>Status: <span className="font-bold uppercase">Open Now</span> until 12 AM</span>
                 </div>
             </div>
         </div>
     );
 };
 
-import BottomNav from './BottomNav';
 
 const Layout = ({ children }) => {
     const location = useLocation();
@@ -205,17 +204,17 @@ const Layout = ({ children }) => {
     return (
         <div className="flex flex-col min-h-screen">
             <Header />
-            <main className="flex-grow pb-24 md:pb-12">
+            <main className="flex-grow pb-12">
                 {children}
             </main>
-            <footer className={`bg-white border-t border-gray-100 pt-16 pb-32 md:pb-24 px-6 mt-auto transition-all duration-300 ${isAdmin ? 'md:ml-64' : ''}`}>
+            <footer className={`bg-white border-t border-gray-100 pt-16 pb-16 md:pb-24 px-6 mt-auto transition-all duration-300 ${isAdmin ? 'md:ml-64' : ''}`}>
                 <div className="container mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
                     <div className="col-span-2">
                         <Link to="/" className="inline-block mb-8 group">
                             <Logo className="scale-90 origin-left transition-transform group-hover:scale-95" />
                         </Link>
                         <p className="text-gray-500 max-w-sm leading-relaxed text-sm font-medium">
-                            Eat, Enjoy, and Entertain - Vijayawada's premier open-air family hub on the banks of Krishna River. Experience the ultimate outdoor experience.
+                            Eat, Enjoy and Entertain - Vijayawada's premier open-air family hub on the banks of Krishna River. Experience the ultimate outdoor experience.
                         </p>
                     </div>
                     <div>
@@ -231,7 +230,7 @@ const Layout = ({ children }) => {
                                 <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-riverside-teal group-hover:bg-riverside-teal group-hover:text-white transition-all">
                                     <MapPin size={14} />
                                 </div>
-                                Padmavathi Ghat, Vijayawada
+                                Padmavathi Ghat, Opp: PNBS, Vijayawada
                             </li>
                         </ul>
                     </div>
@@ -239,10 +238,9 @@ const Layout = ({ children }) => {
                         <h3 className="font-bold mb-8 uppercase text-riverside-teal text-[10px] tracking-[0.2em]">Follow</h3>
                         <div className="flex gap-4">
                             {[
-                                { Icon: Facebook, link: 'https://facebook.com', color: 'hover:text-white hover:bg-[#1877F2] hover:border-transparent' },
-                                { Icon: Instagram, link: 'https://instagram.com', color: 'hover:text-white hover:bg-gradient-to-tr from-[#FFB700] via-[#FF0069] to-[#7638FF] hover:border-transparent' },
-                                { Icon: Youtube, link: 'https://youtube.com', color: 'hover:text-white hover:bg-[#FF0000] hover:border-transparent' },
-                                { Icon: Twitter, link: 'https://twitter.com', color: 'hover:text-white hover:bg-[#1DA1F2] hover:border-transparent' }
+                                { Icon: Facebook, link: 'https://www.facebook.com/ethree.in', color: 'hover:text-white hover:bg-[#1877F2] hover:border-transparent' },
+                                { Icon: Instagram, link: 'https://www.instagram.com/ethree_e3', color: 'hover:text-white hover:bg-gradient-to-tr from-[#FFB700] via-[#FF0069] to-[#7638FF] hover:border-transparent' },
+                                { Icon: Youtube, link: 'https://www.youtube.com/@Ethreevja', color: 'hover:text-white hover:bg-[#FF0000] hover:border-transparent' }
                             ].map(({ Icon, link, color }, i) => (
                                 <a
                                     key={i}
@@ -260,10 +258,15 @@ const Layout = ({ children }) => {
 
                 {/* Copyright Bar */}
                 <div className="container mx-auto mt-16 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-8">
-                    <div className="flex flex-col gap-2">
-                        <p className="text-gray-400 text-[11px] font-medium flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span>© {new Date().getFullYear()} <span className="font-black text-charcoal-grey">Ethree Food Court</span>.</span>
-                            <span className="hidden sm:inline text-gray-200">|</span>
+                    <div className="flex flex-col gap-2 items-center sm:items-start text-center sm:text-left">
+                        <p className="text-gray-400 text-[11px] font-medium">
+                            © {new Date().getFullYear()} <span className="font-black text-charcoal-grey">Ethree Food Court</span>.
+                        </p>
+                        <p className="text-charcoal-grey/60 font-bold text-[11px] -mt-1">
+                            Jaan Entertainment Pvt Ltd
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2">
                             <span
                                 className="relative flex items-center gap-2 px-3 py-1 bg-gray-50 border border-gray-100 rounded-full hover:bg-white hover:border-sunset-orange/30 group transition-all duration-300"
                                 onMouseEnter={() => setShowDevContact(true)}
@@ -287,6 +290,7 @@ const Layout = ({ children }) => {
                                                     href="https://wa.me/918919079058"
                                                     target="_blank"
                                                     rel="noopener noreferrer"
+                                                    onClick={(e) => e.stopPropagation()}
                                                     className="flex items-center gap-3 p-3 rounded-xl bg-green-50 text-green-600 hover:bg-green-600 hover:text-white transition-all duration-300 group/link text-left"
                                                 >
                                                     <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center group-hover/link:bg-white/20 transition-colors">
@@ -298,15 +302,18 @@ const Layout = ({ children }) => {
                                                     </div>
                                                 </a>
                                                 <a
-                                                    href="mailto:stackvil@gmail.com"
+                                                    href="https://www.stackvil.com/"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    onClick={(e) => e.stopPropagation()}
                                                     className="flex items-center gap-3 p-3 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all duration-300 group/link text-left"
                                                 >
                                                     <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center group-hover/link:bg-white/20 transition-colors">
-                                                        <Mail size={16} />
+                                                        <Globe size={16} />
                                                     </div>
                                                     <div className="flex flex-col">
-                                                        <span className="text-xs font-bold leading-tight">Email</span>
-                                                        <span className="text-[10px] opacity-70">stackvil@gmail.com</span>
+                                                        <span className="text-xs font-bold leading-tight">Website</span>
+                                                        <span className="text-[10px] opacity-70">stackvil.com</span>
                                                     </div>
                                                 </a>
                                             </div>
@@ -316,25 +323,24 @@ const Layout = ({ children }) => {
                                     )}
                                 </AnimatePresence>
                             </span>
-                        </p>
-                        <p className="text-gray-400 text-[10px] font-medium italic opacity-80">
+                        </div>
+                        <p className="text-gray-400 text-[10px] font-medium italic opacity-80 mt-4">
                             * All bookings and purchases are final. We maintain a strict no-refund and no-return policy once a service has been booked or food has been served.
                         </p>
                     </div>
                     <div className="flex items-center gap-6 text-[10px] font-black uppercase tracking-widest text-gray-400">
                         <button onClick={() => setLegalDoc('privacy')} className="hover:text-sunset-orange transition-colors">Privacy</button>
-                        <button onClick={() => setLegalDoc('terms')} className="hover:text-sunset-orange transition-colors">Terms</button>
+                        <button onClick={() => setLegalDoc('terms')} className="hover:text-sunset-orange transition-colors text-nowrap">Terms & Conditions</button>
                         <button onClick={() => setLegalDoc('about')} className="hover:text-sunset-orange transition-colors">About</button>
                     </div>
                 </div>
-            </footer>
+            </footer >
             <Cart />
             <div className="hidden md:block">
                 <FooterInfoBar isAdmin={isAdmin} />
             </div>
-            <BottomNav />
             {legalDoc && <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />}
-        </div>
+        </div >
     );
 };
 
