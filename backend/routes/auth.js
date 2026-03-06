@@ -373,40 +373,41 @@ router.post('/refresh-token', async (req, res) => {
         const refreshToken = req.cookies.refreshToken;
         if (!refreshToken) return res.status(401).json({ message: 'No refresh token found' });
 
-        jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET || 'dev_refresh_secret_key', (err, decoded) => {
+        jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET || 'dev_refresh_secret_key', async (err, decoded) => {
             if (err) return res.status(403).json({ message: 'Invalid refresh token' });
 
-            // Issue new Access Token — preserve location (type) from the refresh token
-            const accessToken = jwt.sign(
-                { id: decoded.id, role: decoded.role, type: decoded.type || 'E3' },
-                process.env.JWT_SECRET,
-                { expiresIn: '15m' }
-            );
+            // CRITICAL FIX: To ensure role sync (e.g. customer -> admin), 
+            // we must fetch the LATEST user record from the database.
+            // Using the role from the token would keep it stale.
+            try {
+                const location = (decoded.type || 'E3').toUpperCase();
+                const userTable = getUserTable(location);
 
-            // Typically you'd refetch user here to ensure they still exist/are active
-            // For now extracting from decoded token is risky if role changed, but okay for MVP
-            // Ideally: const user = await db.getUser(decoded.id);
+                const { data: user, error: userError } = await supabase
+                    .from(userTable)
+                    .select('*')
+                    .eq('_id', decoded.id)
+                    .single();
 
-            // Create a minimal user object from token or fetch from DB if critical
-            // Since we need to return user data for frontend state restoration:
-            const user = {
-                _id: decoded.id,
-                role: decoded.role,
-                // We don't have name/mobile in token usually unless added.
-                // Let's rely on frontend having it or fetch it.
-                // Actually, let's fetch it to be safe and complete.
-            };
+                if (userError || !user) {
+                    return res.status(404).json({ message: 'User not found during token refresh' });
+                }
 
-            // For now, to avoid DB call overhead in this snippet without full context of DB helper here (it is available as supabase),
-            // let's just return the token. The frontend usually persists user in localStorage too.
-            // But if localStorage is cleared, we need to refetch.
+                // Issue new Access Token with the LATEST role from database
+                const accessToken = jwt.sign(
+                    { id: user._id, mobile: user.mobilenumber || user.mobile, role: user.role, location: location, type: location },
+                    process.env.JWT_SECRET || 'super_secure_secret_key_12345',
+                    { expiresIn: '24h' }
+                );
 
-            // Let's just return token for now. If user data is missing, frontend can hit /profile or similar.
-            // Re-reading user request: "if a user loges in he have to stay like that".
-            // If they clear localStorage, they are effectively logged out of the "UI state" even if cookie exists.
-            // The prompt implies robust session.
-
-            res.json({ token: accessToken });
+                res.json({
+                    token: accessToken,
+                    user: mapAuthData(user)
+                });
+            } catch (dbErr) {
+                console.error('DB Error during refresh-token:', dbErr);
+                res.status(500).json({ message: 'Error fetching latest user data' });
+            }
         });
     } catch (err) {
         console.error('Refresh Token Error:', err);

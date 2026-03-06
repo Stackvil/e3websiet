@@ -269,14 +269,14 @@ router.post('/success', async (req, res) => {
             await recordPayment(location, req.body);
 
 
-            // Reward Points Logic (10 points for transactions >= ₹300)
+            // Reward Points Logic (10 points for transactions >= ₹500)
             try {
                 const amount = Number(req.body.amount);
                 const userId = req.body.udf2;
 
                 console.log(`Checking rewards: Amount=${amount}, UserID=${userId}, Location=${location}`);
 
-                if (amount >= 300 && userId) {
+                if (amount >= 500 && userId) {
                     const userTable = location.toLowerCase() === 'e4' ? 'e4users' : 'e3users';
 
                     const { data: userRecord, error: fetchError } = await supabase
@@ -305,7 +305,7 @@ router.post('/success', async (req, res) => {
                         console.warn(`User ${userId} not found in ${userTable} for reward credit.`);
                     }
                 } else {
-                    console.log(`No rewards applicable: Amount ${amount} < 300 or missing UserID.`);
+                    console.log(`No rewards applicable: Amount ${amount} < 500 or missing UserID.`);
                 }
             } catch (rewardErr) {
                 console.error('Reward Points Logic Failure:', rewardErr);

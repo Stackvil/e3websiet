@@ -74,7 +74,7 @@ const Success = () => {
 
     useEffect(() => {
         if (orderData && !rewardTriggered) {
-            if (Number(orderData.amount) >= 300) {
+            if (Number(orderData.amount) >= 500) {
                 setTimeout(() => setShowReward(true), 1500); // Show reward after a short delay
                 setRewardTriggered(true);
             }

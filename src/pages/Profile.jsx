@@ -387,7 +387,7 @@ const Profile = () => {
                                 <div className="bg-orange-50 rounded-xl p-4 border border-orange-100 flex gap-3 items-center">
                                     <span className="text-xl shrink-0">💡</span>
                                     <p className="text-xs text-gray-600">
-                                        Earn <strong className="text-orange-600">10 Points</strong> for every transaction above <strong className="text-orange-600">₹300</strong>.
+                                        Earn <strong className="text-orange-600">10 Points</strong> for every transaction above <strong className="text-orange-600">₹500</strong>.
                                     </p>
                                 </div>
                             </div>
