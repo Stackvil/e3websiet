@@ -37,7 +37,7 @@ const RideCard = ({ ride }) => {
             image: ride.image,
             stall: ride.stall || ride.category,
             isCombo: ride.isCombo || false,
-            rideCount: ride.rideCount || (ride.isCombo ? 5 : 1)
+            rideCount: ride.rideCount
         }, quantity);
         setQuantity(1);
     };
@@ -64,7 +64,7 @@ const RideCard = ({ ride }) => {
                     <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
                         <div className="px-2 py-1 bg-sunset-orange border-2 border-white rounded-lg shadow-lg">
                             <p className="text-[9px] text-white font-black text-center whitespace-nowrap leading-tight uppercase tracking-wide">
-                                Any {ride.rideCount || 5} Rides
+                                Any {ride.rideCount} Rides
                             </p>
                         </div>
                         {ride.ageGroup && !['all', 'all ages'].includes(ride.ageGroup.toLowerCase()) && (

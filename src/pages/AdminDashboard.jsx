@@ -42,8 +42,6 @@ const AdminDashboard = () => {
     const [transactions, setTransactions] = useState([]);
     const [platformStats, setPlatformStats] = useState({ web: 0, mobile: 0 });
     const [dailySales, setDailySales] = useState({ today: { total: 0, count: 0, allOrdersCount: 0, orders: [] }, history: [] });
-    const [poaData, setPoaData] = useState({ e3: null });
-    const [poaError, setPoaError] = useState('');
     const [visibleCount, setVisibleCount] = useState(7);
     const [todayVisibleCount, setTodayVisibleCount] = useState(7);
     const [bookingsVisibleCount, setBookingsVisibleCount] = useState(7);
@@ -171,16 +169,6 @@ const AdminDashboard = () => {
                 }
             } catch (statsErr) {
                 console.error("E3 Analytics fetch error:", statsErr);
-            }
-
-            // 6. Fetch POA data (E3 only)
-            try {
-                const poaE3Res = await fetch(`${API_URL}/poa/e3`, { headers: { 'Authorization': `Bearer ${token}` } });
-                const e3 = poaE3Res.ok ? await poaE3Res.json() : null;
-                setPoaData({ e3 });
-            } catch (poaErr) {
-                setPoaError('Could not load POA data');
-                console.error('POA fetch error:', poaErr);
             }
 
         } catch (err) {
@@ -553,9 +541,8 @@ const AdminDashboard = () => {
 
     const tabs = [
         { id: 'analytics', label: 'Analytics', icon: LayoutDashboard },
-        { id: 'poa', label: 'POA', icon: Package },
-        { id: 'dine', label: 'Dine', icon: Utensils },
         { id: 'rides', label: 'E3 Rides', icon: Gamepad2 },
+        { id: 'dine', label: 'Dine', icon: Utensils },
         { id: 'bookings', label: 'Event Bookings', icon: Calendar },
     ];
 
@@ -662,168 +649,6 @@ const AdminDashboard = () => {
 
 
 
-                    {/* ── POA Tab ─────────────────────────────────────────── */}
-                    {activeTab === 'poa' && (() => {
-                        const statusBadge = (s) => {
-                            const map = {
-                                running: 'bg-green-100 text-green-700',
-                                open: 'bg-green-100 text-green-700',
-                                maintenance: 'bg-amber-100 text-amber-700',
-                                offline: 'bg-red-100 text-red-600',
-                                closed: 'bg-red-100 text-red-600',
-                                completed: 'bg-green-100 text-green-700',
-                                pending: 'bg-amber-100 text-amber-700',
-                                failed: 'bg-red-100 text-red-600',
-                            };
-                            return (
-                                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${map[s] || 'bg-gray-100 text-gray-500'}`}>
-                                    {s}
-                                </span>
-                            );
-                        };
-
-                        const alertIcon = (type) => {
-                            if (type === 'warning') return '⚠️';
-                            if (type === 'success') return '✅';
-                            return 'ℹ️';
-                        };
-                        const alertBg = (type) => {
-                            if (type === 'warning') return 'bg-amber-50 border-amber-200 text-amber-800';
-                            if (type === 'success') return 'bg-green-50 border-green-200 text-green-800';
-                            return 'bg-blue-50 border-blue-200 text-blue-800';
-                        };
-
-                        const Panel = ({ data, color }) => {
-                            if (!data) return (
-                                <div className="flex-1 bg-white rounded-2xl p-8 border border-gray-100 flex items-center justify-center text-gray-400 text-sm font-medium">
-                                    Loading {color} data…
-                                </div>
-                            );
-                            const currency = (v) => `₹${Number(v).toLocaleString('en-IN')}`;
-
-                            return (
-                                <div className="flex-1 min-w-0 space-y-5">
-                                    {/* Location header */}
-                                    <div className={`rounded-2xl p-5 text-white ${color === 'E3' ? 'bg-gradient-to-r from-riverside-teal to-teal-600' : 'bg-gradient-to-r from-sunset-orange to-orange-600'}`}>
-                                        <div className="flex justify-between items-start mb-4">
-                                            <div>
-                                                <h3 className="text-2xl font-black">{data.location}</h3>
-                                                <p className="text-white/70 text-xs mt-0.5">Updated {new Date(data.lastUpdated).toLocaleTimeString()}</p>
-                                            </div>
-                                            <span className="text-3xl font-black">{currency(data.summary.totalRevenue)}</span>
-                                        </div>
-                                        <div className="grid grid-cols-3 gap-3 text-center">
-                                            {[
-                                                { label: 'Orders', value: data.summary.totalOrders },
-                                                { label: 'Visitors', value: data.summary.totalVisitors },
-                                                { label: 'Avg Order', value: currency(data.summary.avgOrderValue) },
-                                            ].map(({ label, value }) => (
-                                                <div key={label} className="bg-white/10 rounded-xl p-2">
-                                                    <div className="text-lg font-black">{value}</div>
-                                                    <div className="text-[10px] text-white/70 uppercase tracking-wider">{label}</div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Alerts */}
-                                    {data.alerts.length > 0 && (
-                                        <div className="space-y-2">
-                                            {data.alerts.map((a, i) => (
-                                                <div key={i} className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium ${alertBg(a.type)}`}>
-                                                    <span>{alertIcon(a.type)}</span>
-                                                    {a.message}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    {/* Recent Orders */}
-                                    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-                                        <div className="px-5 py-3 border-b border-gray-50 flex justify-between items-center">
-                                            <h4 className="font-bold text-sm text-charcoal-grey">Recent Orders</h4>
-                                            <span className="text-xs text-gray-400">{data.recentOrders.length} shown</span>
-                                        </div>
-                                        <div className="divide-y divide-gray-50">
-                                            {data.recentOrders.map((o) => (
-                                                <div key={o.id} className="px-5 py-3 flex items-center gap-3">
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center gap-2 mb-0.5">
-                                                            <span className="font-bold text-xs text-charcoal-grey truncate">{o.customer}</span>
-                                                            <span className="text-[10px] text-gray-400 shrink-0">{o.time}</span>
-                                                        </div>
-                                                        <p className="text-[11px] text-gray-400 truncate">{o.items.join(', ')}</p>
-                                                    </div>
-                                                    <div className="text-right shrink-0">
-                                                        <div className="font-black text-sm text-charcoal-grey">{currency(o.amount)}</div>
-                                                        <div className="mt-0.5">{statusBadge(o.status)}</div>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Rides Status */}
-                                    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-                                        <div className="px-5 py-3 border-b border-gray-50">
-                                            <h4 className="font-bold text-sm text-charcoal-grey">
-                                                Rides — <span className="text-green-600">{data.summary.activeRides} active</span>
-                                            </h4>
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-px bg-gray-50">
-                                            {data.rideStatus.map((r) => (
-                                                <div key={r.name} className="bg-white px-4 py-3">
-                                                    <div className="flex items-center justify-between mb-1">
-                                                        <span className="font-bold text-xs text-charcoal-grey truncate">{r.name}</span>
-                                                        {statusBadge(r.status)}
-                                                    </div>
-                                                    {r.waitTime !== '-' && (
-                                                        <p className="text-[10px] text-gray-400">Wait: {r.waitTime} · Cap: {r.capacity}</p>
-                                                    )}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Stall Revenue */}
-                                    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-                                        <div className="px-5 py-3 border-b border-gray-50 flex justify-between items-center">
-                                            <h4 className="font-bold text-sm text-charcoal-grey">
-                                                Stalls — <span className="text-green-600">{data.summary.openStalls} open</span>
-                                            </h4>
-                                        </div>
-                                        <div className="divide-y divide-gray-50">
-                                            {data.stallStatus.map((s) => (
-                                                <div key={s.name} className="px-5 py-3 flex items-center justify-between">
-                                                    <div>
-                                                        <p className="font-bold text-xs text-charcoal-grey">{s.name}</p>
-                                                        <p className="text-[10px] text-gray-400">{s.orders} orders</p>
-                                                    </div>
-                                                    <div className="flex items-center gap-3">
-                                                        <span className="font-black text-sm text-charcoal-grey">{currency(s.revenue)}</span>
-                                                        {statusBadge(s.status)}
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        };
-
-                        return (
-                            <div>
-                                {poaError && (
-                                    <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-medium">
-                                        ⚠️ {poaError}
-                                    </div>
-                                )}
-                                <div className="flex gap-6 items-start">
-                                    <Panel data={poaData.e3} color="E3" />
-                                </div>
-                            </div>
-                        );
-                    })()}
 
                     {activeTab === 'bookings' && (
                         <div>

@@ -164,7 +164,9 @@ const Cart = () => {
                                                                     <Trash2 size={16} />
                                                                 </button>
                                                             </div>
-                                                            <p className="text-xs text-riverside-teal font-bold uppercase tracking-widest mt-1">{item.stall}</p>
+                                                            <p className="text-xs text-riverside-teal font-bold uppercase tracking-widest mt-1">
+                                                                {item.stall} {item.isCombo && `• Any ${item.rideCount} Rides`}
+                                                            </p>
                                                         </div>
 
                                                         <div className="flex items-center justify-between">

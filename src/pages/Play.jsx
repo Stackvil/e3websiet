@@ -173,7 +173,7 @@ const Play = () => {
                                     {activity.isCombo && (
                                         <div className="mb-2 inline-block px-2 py-0.5 bg-riverside-teal/90 border-2 border-white rounded-md shadow-md">
                                             <p className="text-[9px] text-white font-black text-center whitespace-nowrap uppercase tracking-wide">
-                                                Any {activity.rideCount || 5} Rides
+                                                Any {activity.rideCount} Rides
                                             </p>
                                         </div>
                                     )}
@@ -185,8 +185,7 @@ const Play = () => {
                                             price: typeof activity.price === 'number' ? activity.price : 0,
                                             image: activity.image,
                                             stall: activity.stall || activity.type || activity.category,
-                                            isCombo: activity.isCombo,
-                                            count: activity.rideCount
+                                            rideCount: activity.rideCount
                                         })}
                                         className={`flex items-center justify-between w-full text-[10px] py-1 px-2 rounded-md transition-all duration-300 transform hover:scale-105 active:scale-95 ${activity.status === 'closed'
                                             ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
