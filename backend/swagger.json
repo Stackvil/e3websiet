@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://e3-e4-backend.vercel.app",
+      "url": "https://e3-e4-backend.ethree.in",
       "description": "Production Server"
     },
     {

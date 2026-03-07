@@ -45,7 +45,7 @@ REST API backend for **Ethree (E3)** and **Efour (E4)** — a multi-location ent
         },
         servers: [
             {
-                url: 'https://e3-e4-backend.vercel.app',
+                url: 'https://e3-e4-backend.ethree.in',
                 description: '🚀 Production'
             },
             {

@@ -2,7 +2,7 @@
 
 This document provides a comprehensive overview of the RESTful APIs available in the Ethree backend.
 
-**Base URL**: `http://localhost:5000` (Local) or `https://e3-e4-backend.vercel.app` (Production)
+**Base URL**: `http://localhost:5000` (Local) or `https://e3-e4-backend.ethree.in` (Production)
 **Authentication**: Bearer Token mechanism. Include `Authorization: Bearer <token>` in headers for protected routes.
 
 ---
