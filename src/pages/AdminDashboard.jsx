@@ -22,7 +22,7 @@ const AnimatedNumber = ({ value }) => {
 };
 
 const AdminDashboard = () => {
-    const [activeTab, setActiveTab] = useState('rides');
+    const [activeTab, setActiveTab] = useState('analytics');
     const [searchTerm, setSearchTerm] = useState('');
     const [bookings, setBookings] = useState([]);
 
@@ -41,6 +41,7 @@ const AdminDashboard = () => {
     const [formData, setFormData] = useState({ name: '', category: 'dine', price: '', description: '', image: '', menuImages: [], status: 'open' });
     const [transactions, setTransactions] = useState([]);
     const [platformStats, setPlatformStats] = useState({ web: 0, mobile: 0 });
+    const [dashboardStats, setDashboardStats] = useState(null);
     const [dailySales, setDailySales] = useState({ today: { total: 0, count: 0, allOrdersCount: 0, orders: [] }, history: [] });
     const [visibleCount, setVisibleCount] = useState(7);
     const [todayVisibleCount, setTodayVisibleCount] = useState(7);
@@ -51,7 +52,7 @@ const AdminDashboard = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [fetchError, setFetchError] = useState(null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 1024);
-    
+
     // Auto-close sidebar on window resize if needed
     useEffect(() => {
         const handleResize = () => {
@@ -103,13 +104,17 @@ const AdminDashboard = () => {
 
                 if (e3RidesRes.ok) {
                     const e3Rides = await e3RidesRes.json();
-                    if (Array.isArray(e3Rides)) {
-                        const taggedRides = e3Rides.map(r => ({ 
-                            ...r, 
-                            category: r.category || 'play' 
+
+                    // Handle case where backend wraps paginated array in { data: [...] }
+                    const ridesData = Array.isArray(e3Rides) ? e3Rides : (e3Rides.data || e3Rides.rides || []);
+
+                    if (Array.isArray(ridesData)) {
+                        const taggedRides = ridesData.map(r => ({
+                            ...r,
+                            category: r.category || 'play'
                         }));
                         setRideItems(taggedRides); // Update global cache
-                        taggedRides.forEach(p => allProductsMap.set(p._id, p));
+                        taggedRides.forEach(p => allProductsMap.set(p._id || p.id || Math.random().toString(), p));
                     }
                 }
 
@@ -117,12 +122,12 @@ const AdminDashboard = () => {
                     const e3Dine = await e3DineRes.json();
                     console.log("Fetched E3 Dine items:", e3Dine);
                     if (Array.isArray(e3Dine)) {
-                        const taggedDine = e3Dine.map(d => ({ 
-                            ...d, 
-                            category: d.category || 'dine' 
+                        const taggedDine = e3Dine.map(d => ({
+                            ...d,
+                            category: d.category || 'dine'
                         }));
                         setDineItems(taggedDine); // Update global cache
-                        taggedDine.forEach(p => allProductsMap.set(p._id, p));
+                        taggedDine.forEach(p => allProductsMap.set(p._id || p.id || Math.random().toString(), p));
                     }
                 }
 
@@ -194,6 +199,29 @@ const AdminDashboard = () => {
                 console.error("E3 Analytics fetch error:", statsErr);
             }
 
+            // 6. Fetch Dashboard Stats
+            try {
+                const dashStatsRes = await fetch('https://e3-e4-backend.ethree.in/api/analytics/e3/dashboard', { headers });
+                if (dashStatsRes.ok) {
+                    const dashStatsData = await dashStatsRes.json();
+                    setDashboardStats(dashStatsData);
+                    console.log("Dashboard Stats Fetch Success:", dashStatsData);
+
+                    // Extract all rides from the dashboard analytics to bypass the 10-rides pagination limit
+                    const allRides = dashStatsData.rides || dashStatsData.allRides || dashStatsData.ridesList || dashStatsData.data?.rides || dashStatsData.e3Rides || (Array.isArray(dashStatsData) ? dashStatsData : null);
+                    if (Array.isArray(allRides) && allRides.length > 0) {
+                        const taggedRides = allRides.map(r => ({ ...r, category: r.category || 'play' }));
+                        setRideItems(taggedRides);
+                        setProducts(prev => {
+                            const withoutRides = prev.filter(p => p.category !== 'play');
+                            return [...withoutRides, ...taggedRides];
+                        });
+                    }
+                }
+            } catch (dashStatsErr) {
+                console.error("Dashboard Stats fetch error:", dashStatsErr);
+            }
+
         } catch (err) {
             console.error('Global Fetch error:', err);
             setFetchError('Failed to connect to the server. Please check your internet or try again later.');
@@ -224,13 +252,13 @@ const AdminDashboard = () => {
         }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
         const total = filtered.reduce((acc, tx) => acc + (Number(tx.totalAmount) || Number(tx.amount) || 0), 0);
-        
+
         const totalU = platformStats.total || (platformStats.web + platformStats.mobile) || 1;
         const webPct = Math.round(((platformStats.web || 0) / totalU) * 100) || 0;
         const mobilePct = Math.round(((platformStats.mobile || 0) / totalU) * 100) || 0;
 
-        return { 
-            filteredTransactions: filtered, 
+        return {
+            filteredTransactions: filtered,
             totalAmount: total,
             platformWebPct: webPct,
             platformMobilePct: mobilePct
@@ -333,7 +361,7 @@ const AdminDashboard = () => {
         const token = localStorage.getItem('token');
 
         // Find the item to determine its category
-        const item = products.find(p => p._id === id);
+        const item = products.find(p => (p._id || p.id) === id);
         if (!item) {
             alert('Item not found');
             return;
@@ -358,7 +386,7 @@ const AdminDashboard = () => {
             });
 
             if (res.ok) {
-                setProducts(products.filter(p => p._id !== id));
+                setProducts(products.filter(p => (p._id || p.id) !== id));
                 alert('Item deleted successfully');
             } else {
                 const errorData = await res.json();
@@ -389,8 +417,8 @@ const AdminDashboard = () => {
 
             if (res.ok) {
                 const updatedRide = await res.json();
-                setProducts(products.map(p => p._id === ride._id ? updatedRide : p));
-                setRideItems(rideItems.map(r => r._id === ride._id ? updatedRide : r));
+                setProducts(products.map(p => (p._id || p.id) === (ride._id || ride.id) ? updatedRide : p));
+                setRideItems(rideItems.map(r => (r._id || r.id) === (ride._id || ride.id) ? updatedRide : r));
             } else {
                 const errorData = await res.json();
                 throw new Error(errorData.message || 'Failed to update status');
@@ -420,7 +448,7 @@ const AdminDashboard = () => {
 
             if (res.ok) {
                 const updatedRide = await res.json();
-                setE4Products(e4Products.map(p => p._id === ride._id ? updatedRide : p));
+                setE4Products(e4Products.map(p => (p._id || p.id) === (ride._id || ride.id) ? updatedRide : p));
             } else {
                 const errorData = await res.json();
                 throw new Error(errorData.message || 'Failed to update status');
@@ -524,7 +552,7 @@ const AdminDashboard = () => {
         else endpoint = '/e3/rides'; // Default fallback, though should be strict
 
         const url = editingItem
-            ? `${API_URL}${endpoint}/${editingItem._id}` // Note: Backend update routes might not exist yet, but assuming standard REST
+            ? `${API_URL}${endpoint}/${editingItem._id || editingItem.id}` // Note: Backend update routes might not exist yet, but assuming standard REST
             : `${API_URL}${endpoint}`;
 
         // Backend currently only has POST for Create. PUT/Update might be missing or different.
@@ -576,7 +604,7 @@ const AdminDashboard = () => {
 
             const savedItem = await res.json();
             if (editingItem) {
-                setProducts(products.map(p => p._id === savedItem._id ? savedItem : p));
+                setProducts(products.map(p => (p._id || p.id) === (savedItem._id || savedItem.id) ? savedItem : p));
             } else {
                 setProducts([...products, savedItem]);
             }
@@ -684,7 +712,7 @@ const AdminDashboard = () => {
     const visibleProducts = getVisibleProducts();
 
     return (
-        <div className="min-h-screen bg-gray-50 flex relative">
+        <div className="min-h-screen w-full bg-gray-50 flex items-start">
             {/* Sidebar Overlay (Mobile) */}
             <AnimatePresence>
                 {isSidebarOpen && window.innerWidth <= 1024 && (
@@ -699,14 +727,14 @@ const AdminDashboard = () => {
             </AnimatePresence>
 
             {/* Sidebar */}
-            <motion.div 
+            <motion.div
                 initial={false}
-                animate={{ 
+                animate={{
                     x: isSidebarOpen ? 0 : -256,
                     width: isSidebarOpen ? 256 : 0,
                     opacity: isSidebarOpen ? 1 : 0
                 }}
-                className={`bg-white border-r h-full fixed left-0 z-[70] lg:relative ${!isSidebarOpen && 'lg:hidden'} flex flex-col`}
+                className={`bg-white border-r h-full fixed top-0 left-0 z-[70] lg:fixed lg:top-0 lg:bottom-0 lg:z-40 lg:pt-[105px] lg:bg-white lg:w-64 ${!isSidebarOpen && 'lg:hidden'} flex flex-col`}
             >
                 <div className="flex-1 overflow-y-auto custom-scrollbar">
                     <div className="p-6 flex items-center justify-between">
@@ -765,16 +793,16 @@ const AdminDashboard = () => {
             </motion.div>
 
             {/* Main Content */}
-            <div className={`flex-1 transition-all duration-300 p-4 lg:p-10 relative ${isSidebarOpen ? 'lg:ml-0 overflow-hidden' : ''}`}>
+            <div className={`flex-1 transition-all duration-300 p-4 lg:p-10 relative min-w-0 ${isSidebarOpen ? 'lg:ml-64' : ''}`}>
                 {/* Header Toggle */}
                 <div className="mb-8 flex items-center gap-4">
-                    <button 
+                    <button
                         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                         className="p-2.5 bg-white border border-gray-100 shadow-sm rounded-xl text-charcoal-grey hover:bg-gray-50 transition-colors"
                     >
                         {isSidebarOpen ? <X size={20} className="text-riverside-teal" /> : <Menu size={20} />}
                     </button>
-                    
+
                     <div className="flex-1">
                         <h1 className="text-2xl lg:text-3xl font-heading font-black text-charcoal-grey capitalize">{activeTab}</h1>
                         <p className="text-gray-400 text-xs lg:text-sm mt-0.5">Manage your Ethree Food Court operations.</p>
@@ -839,8 +867,8 @@ const AdminDashboard = () => {
                     className={isLoading ? "pointer-events-none opacity-60 grayscale-[0.2]" : ""}
                 >
                     {activeTab === 'dome' && (
-                        <div>
-                            <div className="flex justify-between items-center mb-6">
+                        <div className="flex flex-col h-full">
+                            <div className="flex justify-between items-center mb-6 shrink-0">
                                 <div>
                                     <h2 className="text-xl font-bold text-charcoal-grey">Dome Bookings</h2>
                                     <p className="text-sm text-gray-500">Manage private immersive dome sessions and attendance.</p>
@@ -922,8 +950,8 @@ const AdminDashboard = () => {
                     )}
 
                     {activeTab === 'bookings' && (
-                        <div>
-                            <div className="flex justify-end mb-4">
+                        <div className="flex flex-col h-full">
+                            <div className="flex justify-end mb-4 shrink-0">
                                 <button
                                     onClick={fetchData}
                                     className="flex items-center gap-2 text-sm text-gray-500 hover:text-riverside-teal font-bold transition-colors bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm"
@@ -1030,7 +1058,7 @@ const AdminDashboard = () => {
                             </div>
                             <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                                 {visibleProducts.map((item) => (
-                                    <div key={item._id} className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 group relative hover:shadow-md transition-all">
+                                    <div key={item._id || item.id} className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 group relative hover:shadow-md transition-all">
                                         <div className="relative h-40 overflow-hidden">
                                             <img
                                                 src={item.image || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
@@ -1063,7 +1091,7 @@ const AdminDashboard = () => {
                                                     Edit
                                                 </button>
                                                 <button
-                                                    onClick={() => handleDeleteItem(item._id)}
+                                                    onClick={() => handleDeleteItem(item._id || item.id)}
                                                     className="w-full py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors border border-red-100"
                                                 >
                                                     Delete
@@ -1113,7 +1141,7 @@ const AdminDashboard = () => {
 
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                                 {visibleProducts.map((ride) => (
-                                    <div key={ride._id} className="bg-white backdrop-blur-md rounded-2xl overflow-hidden border border-gray-200 hover:shadow-lg transition-all group flex flex-col w-full shadow-sm relative">
+                                    <div key={ride._id || ride.id} className="bg-white backdrop-blur-md rounded-2xl overflow-hidden border border-gray-200 hover:shadow-lg transition-all group flex flex-col w-full shadow-sm relative">
                                         <div className="h-40 overflow-hidden relative">
                                             <img
                                                 src={ride.image || 'https://images.unsplash.com/photo-1534073828943-f801091bb18c?auto=format&fit=crop&w=600&q=80'}
@@ -1197,7 +1225,7 @@ const AdminDashboard = () => {
                                                         Edit
                                                     </button>
                                                     <button
-                                                        onClick={() => handleDeleteItem(ride._id)}
+                                                        onClick={() => handleDeleteItem(ride._id || ride.id)}
                                                         className="bg-red-500/20 hover:bg-red-500/30 text-red-400 py-1 rounded-md text-[10px] font-bold transition-colors border border-red-500/50"
                                                     >
                                                         Delete
@@ -1214,354 +1242,358 @@ const AdminDashboard = () => {
 
 
                     {activeTab === 'analytics' && (
-                            <div className="space-y-8">
-                                {/* ══════════════════════════════════════ */}
-                                {/* ── Daily Sales Section ── */}
-                                {/* ══════════════════════════════════════ */}
-                                <div className="mb-8">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <div>
-                                            <h2 className="text-lg font-bold font-heading text-charcoal-grey">📅 Daily Sales</h2>
-                                            <p className="text-xs text-gray-400 mt-0.5">Today's performance &amp; 14-day history</p>
-                                        </div>
-                                        <button
-                                            onClick={fetchData}
-                                            className="flex items-center gap-2 text-xs text-gray-500 hover:text-riverside-teal font-bold transition-colors bg-white px-3 py-2 rounded-lg border border-gray-100 shadow-sm"
-                                        >
-                                            <RefreshCw size={13} /> Refresh
-                                        </button>
+                        <div className="space-y-8">
+                            {/* ══════════════════════════════════════ */}
+                            {/* ── Daily Sales Section ── */}
+                            {/* ══════════════════════════════════════ */}
+                            <div className="mb-8">
+                                <div className="flex items-center justify-between mb-4">
+                                    <div>
+                                        <h2 className="text-lg font-bold font-heading text-charcoal-grey">📅 Daily Sales</h2>
+                                        <p className="text-xs text-gray-400 mt-0.5">Today's performance &amp; 14-day history</p>
                                     </div>
-
-                                    {/* Today Hero Row */}
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-                                        {/* Today Revenue */}
-                                        <div className="md:col-span-1 bg-gradient-to-br from-riverside-teal to-teal-600 rounded-2xl p-6 text-white shadow-md">
-                                            <p className="text-xs uppercase tracking-widest font-bold opacity-75">Today's Revenue</p>
-                                            <p className="text-4xl font-black mt-1">
-                                                ₹{isLoadingDaily ? (
-                                                    <span className="opacity-50 animate-pulse">---</span>
-                                                ) : (
-                                                    <AnimatedNumber value={dailySales.today?.total || 0} />
-                                                )}
-                                            </p>
-                                            <div className="flex gap-4 mt-3 text-sm font-bold opacity-90">
-                                                <span>✅ {dailySales.today?.count || 0} paid</span>
-                                                <span>📋 {dailySales.today?.allOrdersCount || 0} total orders</span>
-                                            </div>
-                                            <p className="text-xs mt-2 opacity-60">
-                                                {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
-                                            </p>
-                                        </div>
-
-                                        {/* 14-Day Bar Chart */}
-                                        <div className="md:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                                            <p className="text-xs text-gray-400 uppercase font-bold tracking-widest mb-3">Last 14 Days</p>
-                                            {(() => {
-                                                const hist = dailySales.history || [];
-                                                const maxVal = Math.max(...hist.map(d => d.total), 1);
-                                                return (
-                                                    <div className="flex items-end gap-1 h-24">
-                                                        {hist.map((day, i) => {
-                                                            const isToday = day.date === new Date().toLocaleDateString('en-CA');
-                                                            const heightPct = Math.max((day.total / maxVal) * 100, day.total > 0 ? 8 : 2);
-                                                            const label = new Date(day.date + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
-                                                            return (
-                                                                <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
-                                                                    {/* Tooltip */}
-                                                                    <div className="absolute bottom-full mb-1 hidden group-hover:flex flex-col items-center z-10 pointer-events-none">
-                                                                        <div className="bg-charcoal-grey text-white text-[10px] font-bold rounded-md px-2 py-1 whitespace-nowrap shadow-lg">
-                                                                            ₹{day.total.toLocaleString('en-IN')}<br />{day.count} orders
-                                                                        </div>
-                                                                        <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-charcoal-grey" />
-                                                                    </div>
-                                                                    <div
-                                                                        className={`w-full rounded-t-sm transition-all ${isToday
-                                                                            ? 'bg-riverside-teal'
-                                                                            : day.total > 0
-                                                                                ? 'bg-sunset-orange/70 group-hover:bg-sunset-orange'
-                                                                                : 'bg-gray-100'
-                                                                            }`}
-                                                                        style={{ height: `${heightPct}%` }}
-                                                                    />
-                                                                    <p className={`text-[8px] font-bold rotate-0 leading-none ${isToday ? 'text-riverside-teal' : 'text-gray-400'
-                                                                        }`}>
-                                                                        {isToday ? 'Today' : label.split(' ')[0]}
-                                                                    </p>
-                                                                </div>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                );
-                                            })()}
-                                            <div className="flex justify-between text-[9px] text-gray-300 mt-2 font-bold">
-                                                <span>{dailySales.history?.[0]?.date ? new Date(dailySales.history[0].date + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}</span>
-                                                <span>Today</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Today's Orders Table */}
-                                    {(dailySales.today?.orders?.length > 0) && (
-                                        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                                            <div className="px-5 py-3 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                                                <h3 className="text-sm font-bold text-charcoal-grey">Today's Orders</h3>
-                                                <span className="text-xs text-gray-400">{dailySales.today.orders.length} orders</span>
-                                            </div>
-                                            <div className="overflow-x-auto">
-                                                <table className="w-full text-left">
-                                                    <thead className="border-b border-gray-100">
-                                                        <tr>
-                                                            <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Order ID</th>
-                                                            <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Time</th>
-                                                            <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Items</th>
-                                                            <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Amount</th>
-                                                            <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Status</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody className="divide-y divide-gray-50">
-                                                        {dailySales.today.orders.slice(0, todayVisibleCount).map((o) => {
-                                                            const s = (o.status || '').toLowerCase();
-                                                            const isPaidOrder = s === 'confirmed' || s === 'success' || s === 'completed' || s === 'placed';
-                                                            return (
-                                                                <tr key={o._id} className="hover:bg-gray-50 transition-colors">
-                                                                    <td className="px-5 py-3 text-xs font-mono text-gray-900 font-medium">#{(o._id || '').slice(-6).toUpperCase()}</td>
-                                                                    <td className="px-5 py-3 text-xs text-gray-500">
-                                                                        {new Date(o.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-                                                                    </td>
-                                                                    <td className="px-5 py-3 text-xs text-gray-700">
-                                                                        {o.items ? o.items.map(i => `${i.quantity || 1}x ${i.name}`).join(', ').substring(0, 50) : 'N/A'}
-                                                                    </td>
-                                                                    <td className="px-5 py-3 text-xs font-bold text-riverside-teal">₹{o.amount || o.totalAmount || 0}</td>
-                                                                    <td className="px-5 py-3">
-                                                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${isPaidOrder
-                                                                            ? 'bg-green-50 text-green-600 border-green-200'
-                                                                            : 'bg-yellow-50 text-yellow-600 border-yellow-200'
-                                                                            }`}>
-                                                                            {o.status || 'pending'}
-                                                                        </span>
-                                                                    </td>
-                                                                </tr>
-                                                            );
-                                                        })}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                            {todayVisibleCount < dailySales.today.orders.length && (
-                                                <div className="p-4 border-t border-gray-100 flex justify-center bg-gray-50">
-                                                    <button
-                                                        onClick={() => setTodayVisibleCount(prev => prev + 7)}
-                                                        className="text-sm font-bold text-riverside-teal opacity-60 hover:opacity-100 hover:text-charcoal-grey transition-all duration-300 flex items-center gap-2"
-                                                    >
-                                                        View More <span className="text-xs">v</span>
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    {(dailySales.today?.orders?.length === 0) && (
-                                        <div className="text-center py-8 text-gray-400 bg-white rounded-xl border border-gray-200">
-                                            <p className="font-bold text-sm">No orders yet today</p>
-                                            <p className="text-xs mt-1">Orders will appear here as they come in</p>
-                                        </div>
-                                    )}
+                                    <button
+                                        onClick={fetchData}
+                                        className="flex items-center gap-2 text-xs text-gray-500 hover:text-riverside-teal font-bold transition-colors bg-white px-3 py-2 rounded-lg border border-gray-100 shadow-sm"
+                                    >
+                                        <RefreshCw size={13} /> Refresh
+                                    </button>
                                 </div>
 
-                                {/* ── E3 Summary Stat Cards ── */}
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                                    {/* Total Rides */}
-                                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-xl bg-sunset-orange/10 flex items-center justify-center flex-shrink-0">
-                                            <Gamepad2 className="w-6 h-6 text-sunset-orange" />
+                                {/* Today Hero Row */}
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                                    {/* Today Revenue */}
+                                    <div className="md:col-span-1 bg-gradient-to-br from-riverside-teal to-teal-600 rounded-2xl p-6 text-white shadow-md">
+                                        <p className="text-xs uppercase tracking-widest font-bold opacity-75">Today's Revenue</p>
+                                        <p className="text-4xl font-black mt-1">
+                                            ₹{isLoadingDaily ? (
+                                                <span className="opacity-50 animate-pulse">---</span>
+                                            ) : (
+                                                <AnimatedNumber value={dailySales.today?.total || 0} />
+                                            )}
+                                        </p>
+                                        <div className="flex gap-4 mt-3 text-sm font-bold opacity-90">
+                                            <span>✅ {dailySales.today?.count || 0} paid</span>
+                                            <span>📋 {dailySales.today?.allOrdersCount || 0} total orders</span>
                                         </div>
-                                        <div>
-                                            <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Total Rides</p>
-                                            <p className="text-2xl font-bold text-charcoal-grey">{products.filter(p => p.category === 'play').length}</p>
+                                        <p className="text-xs mt-2 opacity-60">
+                                            {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+                                        </p>
+                                    </div>
+
+                                    {/* 14-Day Bar Chart */}
+                                    <div className="md:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+                                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest mb-3">Last 14 Days</p>
+                                        {(() => {
+                                            const hist = dailySales.history || [];
+                                            const maxVal = Math.max(...hist.map(d => d.total), 1);
+                                            return (
+                                                <div className="flex items-end gap-1 h-24">
+                                                    {hist.map((day, i) => {
+                                                        const isToday = day.date === new Date().toLocaleDateString('en-CA');
+                                                        const heightPct = Math.max((day.total / maxVal) * 100, day.total > 0 ? 8 : 2);
+                                                        const label = new Date(day.date + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+                                                        return (
+                                                            <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
+                                                                {/* Tooltip */}
+                                                                <div className="absolute bottom-full mb-1 hidden group-hover:flex flex-col items-center z-10 pointer-events-none">
+                                                                    <div className="bg-charcoal-grey text-white text-[10px] font-bold rounded-md px-2 py-1 whitespace-nowrap shadow-lg">
+                                                                        ₹{day.total.toLocaleString('en-IN')}<br />{day.count} orders
+                                                                    </div>
+                                                                    <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-charcoal-grey" />
+                                                                </div>
+                                                                <div
+                                                                    className={`w-full rounded-t-sm transition-all ${isToday
+                                                                        ? 'bg-riverside-teal'
+                                                                        : day.total > 0
+                                                                            ? 'bg-sunset-orange/70 group-hover:bg-sunset-orange'
+                                                                            : 'bg-gray-100'
+                                                                        }`}
+                                                                    style={{ height: `${heightPct}%` }}
+                                                                />
+                                                                <p className={`text-[8px] font-bold rotate-0 leading-none ${isToday ? 'text-riverside-teal' : 'text-gray-400'
+                                                                    }`}>
+                                                                    {isToday ? 'Today' : label.split(' ')[0]}
+                                                                </p>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            );
+                                        })()}
+                                        <div className="flex justify-between text-[9px] text-gray-300 mt-2 font-bold">
+                                            <span>{dailySales.history?.[0]?.date ? new Date(dailySales.history[0].date + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}</span>
+                                            <span>Today</span>
                                         </div>
                                     </div>
-                                    {/* Active Rides */}
-                                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center flex-shrink-0">
-                                            <Power className="w-6 h-6 text-green-500" />
+                                </div>
+
+                                {/* Today's Orders Table */}
+                                {(dailySales.today?.orders?.length > 0) && (
+                                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                                        <div className="px-5 py-3 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
+                                            <h3 className="text-sm font-bold text-charcoal-grey">Today's Orders</h3>
+                                            <span className="text-xs text-gray-400">{dailySales.today.orders.length} orders</span>
                                         </div>
-                                        <div>
-                                            <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Rides Active</p>
-                                            <p className="text-2xl font-bold text-green-600">
-                                                {products.filter(p => p.category === 'play' && p.status !== 'off' && p.status !== 'closed').length}
-                                                <span className="text-sm text-gray-400 font-normal ml-1">/ {products.filter(p => p.category === 'play').length}</span>
-                                            </p>
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full text-left">
+                                                <thead className="border-b border-gray-100">
+                                                    <tr>
+                                                        <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Order ID</th>
+                                                        <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Time</th>
+                                                        <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Items</th>
+                                                        <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Amount</th>
+                                                        <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-gray-50">
+                                                    {dailySales.today.orders.slice(0, todayVisibleCount).map((o) => {
+                                                        const s = (o.status || '').toLowerCase();
+                                                        const isPaidOrder = s === 'confirmed' || s === 'success' || s === 'completed' || s === 'placed';
+                                                        return (
+                                                            <tr key={o._id} className="hover:bg-gray-50 transition-colors">
+                                                                <td className="px-5 py-3 text-xs font-mono text-gray-900 font-medium">#{(o._id || '').slice(-6).toUpperCase()}</td>
+                                                                <td className="px-5 py-3 text-xs text-gray-500">
+                                                                    {new Date(o.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                                                                </td>
+                                                                <td className="px-5 py-3 text-xs text-gray-700">
+                                                                    {o.items ? o.items.map(i => `${i.quantity || 1}x ${i.name}`).join(', ').substring(0, 50) : 'N/A'}
+                                                                </td>
+                                                                <td className="px-5 py-3 text-xs font-bold text-riverside-teal">₹{o.amount || o.totalAmount || 0}</td>
+                                                                <td className="px-5 py-3">
+                                                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${isPaidOrder
+                                                                        ? 'bg-green-50 text-green-600 border-green-200'
+                                                                        : 'bg-yellow-50 text-yellow-600 border-yellow-200'
+                                                                        }`}>
+                                                                        {o.status || 'pending'}
+                                                                    </span>
+                                                                </td>
+                                                            </tr>
+                                                        );
+                                                    })}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {todayVisibleCount < dailySales.today.orders.length && (
+                                            <div className="p-4 border-t border-gray-100 flex justify-center bg-gray-50">
+                                                <button
+                                                    onClick={() => setTodayVisibleCount(prev => prev + 7)}
+                                                    className="text-sm font-bold text-riverside-teal opacity-60 hover:opacity-100 hover:text-charcoal-grey transition-all duration-300 flex items-center gap-2"
+                                                >
+                                                    View More <span className="text-xs">v</span>
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                                {(dailySales.today?.orders?.length === 0) && (
+                                    <div className="text-center py-8 text-gray-400 bg-white rounded-xl border border-gray-200">
+                                        <p className="font-bold text-sm">No orders yet today</p>
+                                        <p className="text-xs mt-1">Orders will appear here as they come in</p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* ── E3 Summary Stat Cards ── */}
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                {/* Total Rides */}
+                                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-xl bg-sunset-orange/10 flex items-center justify-center flex-shrink-0">
+                                        <Gamepad2 className="w-6 h-6 text-sunset-orange" />
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Total Rides</p>
+                                        <p className="text-2xl font-bold text-charcoal-grey">
+                                            {dashboardStats?.totalRides ?? dashboardStats?.ridesCount ?? products.filter(p => p.category === 'play').length}
+                                        </p>
+                                    </div>
+                                </div>
+                                {/* Active Rides */}
+                                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center flex-shrink-0">
+                                        <Power className="w-6 h-6 text-green-500" />
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Rides Active</p>
+                                        <p className="text-2xl font-bold text-green-600">
+                                            {dashboardStats?.activeRides ?? dashboardStats?.ridesActive ?? products.filter(p => p.category === 'play' && p.status !== 'off' && p.status !== 'closed').length}
+                                            <span className="text-sm text-gray-400 font-normal ml-1">/ {dashboardStats?.totalRides ?? dashboardStats?.ridesCount ?? products.filter(p => p.category === 'play').length}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                {/* Active Dine Items */}
+                                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-xl bg-riverside-teal/10 flex items-center justify-center flex-shrink-0">
+                                        <Utensils className="w-6 h-6 text-riverside-teal" />
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Dine Items</p>
+                                        <p className="text-2xl font-bold text-charcoal-grey">
+                                            {dashboardStats?.totalDineItems ?? dashboardStats?.dineItems ?? products.filter(p => p.category === 'dine').length}
+                                        </p>
+                                    </div>
+                                </div>
+                                {/* Total Revenue */}
+                                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+                                        <Ticket className="w-6 h-6 text-blue-500" />
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">E3 Revenue</p>
+                                        <p className="text-2xl font-bold text-charcoal-grey">
+                                            ₹<AnimatedNumber value={dashboardStats?.e3Revenue ?? dashboardStats?.totalRevenue ?? dashboardStats?.revenue ?? totalAmount} />
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* ── Platform Stats from /analytics/e3/stats ── */}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                                <div className="md:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <h3 className="text-base font-bold font-heading text-charcoal-grey">E3 Platform Usage</h3>
+                                        <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">via /analytics/e3/stats</span>
+                                    </div>
+                                    <div className="flex items-center justify-around mb-5">
+                                        <div className="text-center">
+                                            <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mx-auto mb-2">
+                                                <LayoutDashboard className="w-7 h-7 text-blue-500" />
+                                            </div>
+                                            <p className="text-2xl font-bold text-charcoal-grey">{platformStats.web || 0}</p>
+                                            <p className="text-xs text-gray-400 uppercase tracking-wide font-bold">Web</p>
+                                        </div>
+                                        <div className="h-12 w-px bg-gray-200" />
+                                        <div className="text-center">
+                                            <div className="w-14 h-14 rounded-full bg-purple-50 flex items-center justify-center mx-auto mb-2">
+                                                <Users className="w-7 h-7 text-purple-500" />
+                                            </div>
+                                            <p className="text-2xl font-bold text-charcoal-grey">{platformStats.mobile || 0}</p>
+                                            <p className="text-xs text-gray-400 uppercase tracking-wide font-bold">Mobile</p>
+                                        </div>
+                                        <div className="h-12 w-px bg-gray-200" />
+                                        <div className="text-center">
+                                            <div className="w-14 h-14 rounded-full bg-gray-50 flex items-center justify-center mx-auto mb-2">
+                                                <LayoutDashboard className="w-7 h-7 text-gray-400" />
+                                            </div>
+                                            <p className="text-2xl font-bold text-charcoal-grey">{platformStats.total || 0}</p>
+                                            <p className="text-xs text-gray-400 uppercase tracking-wide font-bold">Total</p>
                                         </div>
                                     </div>
-                                    {/* Active Dine Items */}
-                                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-xl bg-riverside-teal/10 flex items-center justify-center flex-shrink-0">
-                                            <Utensils className="w-6 h-6 text-riverside-teal" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Dine Items</p>
-                                            <p className="text-2xl font-bold text-charcoal-grey">{products.filter(p => p.category === 'dine').length}</p>
+                                    <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden flex">
+                                        <div className="bg-blue-500 h-full transition-all" style={{ width: `${platformWebPct}%` }} />
+                                        <div className="bg-purple-500 h-full transition-all" style={{ width: `${platformMobilePct}%` }} />
+                                    </div>
+                                    <div className="flex justify-between text-xs text-gray-400 mt-2 font-bold">
+                                        <span>🌐 Web: {platformWebPct}%</span>
+                                        <span>📱 Mobile: {platformMobilePct}%</span>
+                                    </div>
+                                </div>
+
+                                {/* Ride Status Breakdown */}
+                                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                                    <h3 className="text-base font-bold font-heading text-charcoal-grey mb-4">Ride Status</h3>
+                                    {(() => {
+                                        const allRides = products.filter(p => p.category === 'play');
+                                        const onCount = allRides.filter(r => r.status !== 'off' && r.status !== 'closed').length;
+                                        const offCount = allRides.length - onCount;
+                                        const onPct = allRides.length ? Math.round((onCount / allRides.length) * 100) : 0;
+                                        return (
+                                            <>
+                                                <div className="flex flex-col gap-3">
+                                                    <div>
+                                                        <div className="flex justify-between text-xs font-bold mb-1">
+                                                            <span className="text-green-600">🟢 Online ({onCount})</span>
+                                                            <span>{onPct}%</span>
+                                                        </div>
+                                                        <div className="w-full bg-gray-100 rounded-full h-2.5">
+                                                            <div className="bg-green-500 h-2.5 rounded-full transition-all" style={{ width: `${onPct}%` }} />
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div className="flex justify-between text-xs font-bold mb-1">
+                                                            <span className="text-red-500">🔴 Offline ({offCount})</span>
+                                                            <span>{100 - onPct}%</span>
+                                                        </div>
+                                                        <div className="w-full bg-gray-100 rounded-full h-2.5">
+                                                            <div className="bg-red-400 h-2.5 rounded-full transition-all" style={{ width: `${100 - onPct}%` }} />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <p className="text-xs text-gray-400 mt-4 text-center">{allRides.length} E3 rides total</p>
+                                            </>
+                                        );
+                                    })()}
+                                </div>
+                            </div>
+
+                            {/* ── Transactions Table ── */}
+                            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                                <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-4">
+                                    <div className="flex items-center gap-4">
+                                        <h2 className="text-lg font-bold font-heading text-charcoal-grey">Ride &amp; Event Bookings</h2>
+                                        <div className="flex bg-white rounded-lg border border-gray-200 p-1">
+                                            {['all', 'rides', 'events'].map(type => (
+                                                <button
+                                                    key={type}
+                                                    onClick={() => { setFilterType(type); setVisibleCount(7); }}
+                                                    className={`px-3 py-1 rounded-md text-xs font-bold capitalize transition-colors ${filterType === type ? 'bg-riverside-teal text-white' : 'text-gray-500 hover:bg-gray-50'}`}
+                                                >
+                                                    {type}
+                                                </button>
+                                            ))}
                                         </div>
                                     </div>
-                                    {/* Total Revenue */}
-                                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-                                            <Ticket className="w-6 h-6 text-blue-500" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">E3 Revenue</p>
-                                            <p className="text-2xl font-bold text-charcoal-grey">
+                                    <div className="flex items-center gap-4">
+                                        <div className="text-right">
+                                            <p className="text-xs text-gray-500 uppercase font-bold tracking-widest">Total Revenue</p>
+                                            <p className="text-xl font-bold text-riverside-teal">
                                                 ₹<AnimatedNumber value={totalAmount} />
                                             </p>
                                         </div>
+                                        <button onClick={generatePDF} className="bg-charcoal-grey text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-opacity-90 transition-colors text-xs uppercase tracking-wide">
+                                            <Download size={16} /> Export PDF
+                                        </button>
                                     </div>
                                 </div>
-
-                                {/* ── Platform Stats from /analytics/e3/stats ── */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                                    <div className="md:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                                        <div className="flex justify-between items-center mb-4">
-                                            <h3 className="text-base font-bold font-heading text-charcoal-grey">E3 Platform Usage</h3>
-                                            <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">via /analytics/e3/stats</span>
-                                        </div>
-                                        <div className="flex items-center justify-around mb-5">
-                                            <div className="text-center">
-                                                <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mx-auto mb-2">
-                                                    <LayoutDashboard className="w-7 h-7 text-blue-500" />
-                                                </div>
-                                                <p className="text-2xl font-bold text-charcoal-grey">{platformStats.web || 0}</p>
-                                                <p className="text-xs text-gray-400 uppercase tracking-wide font-bold">Web</p>
-                                            </div>
-                                            <div className="h-12 w-px bg-gray-200" />
-                                            <div className="text-center">
-                                                <div className="w-14 h-14 rounded-full bg-purple-50 flex items-center justify-center mx-auto mb-2">
-                                                    <Users className="w-7 h-7 text-purple-500" />
-                                                </div>
-                                                <p className="text-2xl font-bold text-charcoal-grey">{platformStats.mobile || 0}</p>
-                                                <p className="text-xs text-gray-400 uppercase tracking-wide font-bold">Mobile</p>
-                                            </div>
-                                            <div className="h-12 w-px bg-gray-200" />
-                                            <div className="text-center">
-                                                <div className="w-14 h-14 rounded-full bg-gray-50 flex items-center justify-center mx-auto mb-2">
-                                                    <LayoutDashboard className="w-7 h-7 text-gray-400" />
-                                                </div>
-                                                <p className="text-2xl font-bold text-charcoal-grey">{platformStats.total || 0}</p>
-                                                <p className="text-xs text-gray-400 uppercase tracking-wide font-bold">Total</p>
-                                            </div>
-                                        </div>
-                                        <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden flex">
-                                            <div className="bg-blue-500 h-full transition-all" style={{ width: `${platformWebPct}%` }} />
-                                            <div className="bg-purple-500 h-full transition-all" style={{ width: `${platformMobilePct}%` }} />
-                                        </div>
-                                        <div className="flex justify-between text-xs text-gray-400 mt-2 font-bold">
-                                            <span>🌐 Web: {platformWebPct}%</span>
-                                            <span>📱 Mobile: {platformMobilePct}%</span>
-                                        </div>
-                                    </div>
-
-                                    {/* Ride Status Breakdown */}
-                                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                                        <h3 className="text-base font-bold font-heading text-charcoal-grey mb-4">Ride Status</h3>
-                                        {(() => {
-                                            const allRides = products.filter(p => p.category === 'play');
-                                            const onCount = allRides.filter(r => r.status !== 'off' && r.status !== 'closed').length;
-                                            const offCount = allRides.length - onCount;
-                                            const onPct = allRides.length ? Math.round((onCount / allRides.length) * 100) : 0;
-                                            return (
-                                                <>
-                                                    <div className="flex flex-col gap-3">
-                                                        <div>
-                                                            <div className="flex justify-between text-xs font-bold mb-1">
-                                                                <span className="text-green-600">🟢 Online ({onCount})</span>
-                                                                <span>{onPct}%</span>
-                                                            </div>
-                                                            <div className="w-full bg-gray-100 rounded-full h-2.5">
-                                                                <div className="bg-green-500 h-2.5 rounded-full transition-all" style={{ width: `${onPct}%` }} />
-                                                            </div>
-                                                        </div>
-                                                        <div>
-                                                            <div className="flex justify-between text-xs font-bold mb-1">
-                                                                <span className="text-red-500">🔴 Offline ({offCount})</span>
-                                                                <span>{100 - onPct}%</span>
-                                                            </div>
-                                                            <div className="w-full bg-gray-100 rounded-full h-2.5">
-                                                                <div className="bg-red-400 h-2.5 rounded-full transition-all" style={{ width: `${100 - onPct}%` }} />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <p className="text-xs text-gray-400 mt-4 text-center">{allRides.length} E3 rides total</p>
-                                                </>
-                                            );
-                                        })()}
-                                    </div>
-                                </div>
-
-                                {/* ── Transactions Table ── */}
-                                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                                    <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-4">
-                                        <div className="flex items-center gap-4">
-                                            <h2 className="text-lg font-bold font-heading text-charcoal-grey">Ride &amp; Event Bookings</h2>
-                                            <div className="flex bg-white rounded-lg border border-gray-200 p-1">
-                                                {['all', 'rides', 'events'].map(type => (
-                                                    <button
-                                                        key={type}
-                                                        onClick={() => { setFilterType(type); setVisibleCount(7); }}
-                                                        className={`px-3 py-1 rounded-md text-xs font-bold capitalize transition-colors ${filterType === type ? 'bg-riverside-teal text-white' : 'text-gray-500 hover:bg-gray-50'}`}
-                                                    >
-                                                        {type}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-4">
-                                            <div className="text-right">
-                                                <p className="text-xs text-gray-500 uppercase font-bold tracking-widest">Total Revenue</p>
-                                                <p className="text-xl font-bold text-riverside-teal">
-                                                    ₹<AnimatedNumber value={totalAmount} />
-                                                </p>
-                                            </div>
-                                            <button onClick={generatePDF} className="bg-charcoal-grey text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-opacity-90 transition-colors text-xs uppercase tracking-wide">
-                                                <Download size={16} /> Export PDF
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left border-collapse">
-                                            <thead className="bg-gray-50 border-b border-gray-100">
-                                                <tr>
-                                                    <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Order ID</th>
-                                                    <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Date</th>
-                                                    <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Items</th>
-                                                    <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Amount</th>
-                                                    <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Status</th>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse">
+                                        <thead className="bg-gray-50 border-b border-gray-100">
+                                            <tr>
+                                                <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Order ID</th>
+                                                <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Date</th>
+                                                <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Items</th>
+                                                <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Amount</th>
+                                                <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-50">
+                                            {filteredTransactions.slice(0, visibleCount).map((tx) => (
+                                                <tr key={tx._id} className="hover:bg-gray-50 transition-colors">
+                                                    <td className="px-6 py-4 text-sm font-medium text-gray-900 font-mono">#{tx._id.slice(-6).toUpperCase()}</td>
+                                                    <td className="px-6 py-4 text-sm text-gray-500">{new Date(tx.createdAt).toLocaleDateString()}</td>
+                                                    <td className="px-6 py-4 text-sm text-gray-700">
+                                                        {tx.items ? tx.items.map(i => `${i.quantity}x ${i.name}`).join(', ') : 'No items'}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm font-bold text-riverside-teal">₹{tx.totalAmount || tx.amount}</td>
+                                                    <td className="px-6 py-4"><span className="px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border bg-green-50 text-green-600 border-green-200">Confirmed</span></td>
                                                 </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-gray-50">
-                                                {filteredTransactions.slice(0, visibleCount).map((tx) => (
-                                                    <tr key={tx._id} className="hover:bg-gray-50 transition-colors">
-                                                        <td className="px-6 py-4 text-sm font-medium text-gray-900 font-mono">#{tx._id.slice(-6).toUpperCase()}</td>
-                                                        <td className="px-6 py-4 text-sm text-gray-500">{new Date(tx.createdAt).toLocaleDateString()}</td>
-                                                        <td className="px-6 py-4 text-sm text-gray-700">
-                                                            {tx.items ? tx.items.map(i => `${i.quantity}x ${i.name}`).join(', ') : 'No items'}
-                                                        </td>
-                                                        <td className="px-6 py-4 text-sm font-bold text-riverside-teal">₹{tx.totalAmount || tx.amount}</td>
-                                                        <td className="px-6 py-4"><span className="px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border bg-green-50 text-green-600 border-green-200">Confirmed</span></td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    {visibleCount < filteredTransactions.length && (
-                                        <div className="p-4 border-t border-gray-100 flex justify-center bg-gray-50">
-                                            <button
-                                                onClick={() => setVisibleCount(prev => prev + 7)}
-                                                className="text-sm font-bold text-riverside-teal opacity-60 hover:opacity-100 hover:text-charcoal-grey transition-all duration-300 flex items-center gap-2"
-                                            >
-                                                View More <span className="text-xs">v</span>
-                                            </button>
-                                        </div>
-                                    )}
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </div>
+                                {visibleCount < filteredTransactions.length && (
+                                    <div className="p-4 border-t border-gray-100 flex justify-center bg-gray-50">
+                                        <button
+                                            onClick={() => setVisibleCount(prev => prev + 7)}
+                                            className="text-sm font-bold text-riverside-teal opacity-60 hover:opacity-100 hover:text-charcoal-grey transition-all duration-300 flex items-center gap-2"
+                                        >
+                                            View More <span className="text-xs">v</span>
+                                        </button>
+                                    </div>
+                                )}
                             </div>
-                        )}
+                        </div>
+                    )}
 
                     {/* Sponsors Section */}
                     {activeTab === 'sponsors' && (
