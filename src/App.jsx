@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import Dine from './pages/Dine';
 import Play from './pages/Play';
 import Events from './pages/Events';
+import DomeBooking from './pages/DomeBooking';
 import Contact from './pages/Contact';
 import Login from './pages/Login';
 import AdminDashboard from './pages/AdminDashboard';
@@ -32,9 +33,14 @@ function App() {
             }
 
             try {
-                // Attempt to refresh token using httpOnly cookie
+                // Attempt to refresh token using refreshToken from localStorage
+                const refreshToken = localStorage.getItem('refreshToken');
+                if (!refreshToken) return; // Guard against null refresh token
+
                 const res = await fetch(`${API_URL}/auth/refresh-token`, {
                     method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ refreshToken }),
                     credentials: 'include'
                 });
 
@@ -42,6 +48,9 @@ function App() {
                     const data = await res.json();
                     if (data.token) {
                         localStorage.setItem('token', data.token);
+                        if (data.refreshToken) {
+                            localStorage.setItem('refreshToken', data.refreshToken);
+                        }
                     }
                 }
             } catch (err) {
@@ -60,6 +69,7 @@ function App() {
                     <Route path="/dine" element={<Dine />} />
                     <Route path="/play" element={<Play />} />
                     <Route path="/events" element={<Events />} />
+                    <Route path="/dome-booking" element={<DomeBooking />} />
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/admin" element={<AdminDashboard />} />

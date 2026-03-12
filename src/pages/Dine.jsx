@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Plus, ShoppingCart, Clock, Filter, ShoppingBag, X, ChevronLeft, ChevronRight, Youtube, Instagram, Facebook, Twitter } from 'lucide-react';
 import useStore from '../store/useStore';
-import localProducts from '../data/products.json';
+// import localProducts from '../data/products.json';
 import { API_URL } from '../config/api';
 import DineSkeleton from '../components/DineSkeleton';
 
@@ -70,14 +70,10 @@ const Dine = () => {
     // Initialize with cached data for instant display (milliseconds)
     // Removed local state menuItems
     const [selectedMenu, setSelectedMenu] = useState(null); // { stallName: string, images: string[] }
+    const [showMenuAlert, setShowMenuAlert] = useState(false);
 
     useEffect(() => {
         const fetchDineItems = async () => {
-            if (dineItems && dineItems.length > 0) {
-                setLoading(false);
-                return;
-            }
-
             setLoading(true);
 
             try {
@@ -99,7 +95,7 @@ const Dine = () => {
             }
         };
         fetchDineItems();
-    }, [dineItems, setDineItems]);
+    }, []);
 
     const filteredItems = (dineItems || []).filter(item => {
         const query = searchQuery.toLowerCase();
@@ -121,7 +117,7 @@ const Dine = () => {
         if (images && images.length > 0) {
             setSelectedMenu({ stallName: item.stall || item.name, images, currentIndex: 0 });
         } else {
-            alert('Menu not available for this stall yet.');
+            setShowMenuAlert(true);
         }
     };
 
@@ -268,6 +264,46 @@ const Dine = () => {
                                 )}
                             </div>
                             <h3 className="text-white font-bold text-xl mt-4 font-heading">{selectedMenu.stallName}</h3>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Menu Unavailable Alert */}
+            <AnimatePresence>
+                {showMenuAlert && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4 backdrop-blur-sm"
+                        onClick={() => setShowMenuAlert(false)}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.9, y: 20 }}
+                            animate={{ scale: 1, y: 0 }}
+                            exit={{ scale: 0.9, y: 20 }}
+                            className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl text-center relative overflow-hidden"
+                            onClick={e => e.stopPropagation()}
+                        >
+                            {/* Decorative background element */}
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-sunset-orange/5 rounded-full -mr-16 -mt-16" />
+
+                            <div className="w-20 h-20 bg-sunset-orange/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-sunset-orange shadow-inner">
+                                <Clock size={40} />
+                            </div>
+
+                            <h2 className="text-2xl font-bold font-heading text-charcoal-grey mb-3">Menu Coming Soon!</h2>
+                            <p className="text-gray-500 mb-8 leading-relaxed">
+                                We're currently updating the menu for this stall. Please check back in a little while!
+                            </p>
+
+                            <button
+                                onClick={() => setShowMenuAlert(false)}
+                                className="w-full py-4 bg-sunset-orange text-white rounded-2xl font-bold text-lg hover:shadow-lg hover:scale-[1.02] transition-all duration-300"
+                            >
+                                Got it
+                            </button>
                         </motion.div>
                     </motion.div>
                 )}

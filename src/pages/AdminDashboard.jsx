@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { motion, useSpring, useTransform } from 'framer-motion';
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence, useSpring, useTransform } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../store/useStore';
-import { LayoutDashboard, Calendar, Users, Utensils, Power, Gamepad2, Ticket, Package, X, RefreshCw, Download, Trash2, User, LogOut, Search } from 'lucide-react';
+import { LayoutDashboard, Calendar, Users, Utensils, Power, Gamepad2, Ticket, Package, X, RefreshCw, Download, Trash2, User, LogOut, Search, Menu } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { formatTime12h } from '../utils/timeUtils';
 import autoTable from 'jspdf-autotable';
@@ -22,7 +22,7 @@ const AnimatedNumber = ({ value }) => {
 };
 
 const AdminDashboard = () => {
-    const [activeTab, setActiveTab] = useState('analytics');
+    const [activeTab, setActiveTab] = useState('rides');
     const [searchTerm, setSearchTerm] = useState('');
     const [bookings, setBookings] = useState([]);
 
@@ -48,6 +48,19 @@ const AdminDashboard = () => {
     // const [filterType, setFilterType] = useState('all'); // 'all', 'rides', 'events', 'other'
     const [filterType, setFilterType] = useState('all'); // 'all', 'rides', 'events'
     const [isLoadingDaily, setIsLoadingDaily] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const [fetchError, setFetchError] = useState(null);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 1024);
+    
+    // Auto-close sidebar on window resize if needed
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth > 1024) setIsSidebarOpen(true);
+            else setIsSidebarOpen(false);
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     // Add cuisine to initial state if editing doesn't provide it
     const defaultForm = { name: '', category: 'dine', price: '', description: '', image: '', images: [], menuImages: [], status: 'open', cuisine: '', ageGroup: 'Adults', stall: '', isCombo: false, rideCount: '', contactNumber: '' };
@@ -64,11 +77,12 @@ const AdminDashboard = () => {
         const token = localStorage.getItem('token');
         if (!token) {
             console.error("No authentication token found. Please login again.");
-            // Don't auto-logout immediately to avoid loop if storage broken, but stop fetch
-            setBookings([]);
-            setTransactions([]);
+            navigate('/login');
             return;
         }
+
+        setIsLoading(true);
+        setFetchError(null);
         const headers = { 'x-auth-token': token };
         try {
             console.log("Fetching admin data with token...");
@@ -85,13 +99,17 @@ const AdminDashboard = () => {
                     fetch(`${API_URL}/e3/dine?all=true`)
                 ]);
 
-                const allProducts = [];
+                const allProductsMap = new Map();
 
                 if (e3RidesRes.ok) {
                     const e3Rides = await e3RidesRes.json();
                     if (Array.isArray(e3Rides)) {
-                        setRideItems(e3Rides); // Update global cache
-                        allProducts.push(...e3Rides);
+                        const taggedRides = e3Rides.map(r => ({ 
+                            ...r, 
+                            category: r.category || 'play' 
+                        }));
+                        setRideItems(taggedRides); // Update global cache
+                        taggedRides.forEach(p => allProductsMap.set(p._id, p));
                     }
                 }
 
@@ -99,15 +117,20 @@ const AdminDashboard = () => {
                     const e3Dine = await e3DineRes.json();
                     console.log("Fetched E3 Dine items:", e3Dine);
                     if (Array.isArray(e3Dine)) {
-                        setDineItems(e3Dine); // Update global cache
-                        allProducts.push(...e3Dine);
+                        const taggedDine = e3Dine.map(d => ({ 
+                            ...d, 
+                            category: d.category || 'dine' 
+                        }));
+                        setDineItems(taggedDine); // Update global cache
+                        taggedDine.forEach(p => allProductsMap.set(p._id, p));
                     }
                 }
 
-                // Update local view with fresh data
-                if (allProducts.length > 0) {
-                    setProducts(allProducts);
-                    console.log("Total Fetched Products (Rides + Dine):", allProducts.length);
+                // Update local view with deduplicated fresh data
+                const uniqueProducts = Array.from(allProductsMap.values());
+                if (uniqueProducts.length > 0) {
+                    setProducts(uniqueProducts);
+                    console.log("Total Unique Fetched Products (Rides + Dine):", uniqueProducts.length);
                 }
             } catch (productsErr) {
                 console.error("E3 Products fetch failed", productsErr);
@@ -173,6 +196,99 @@ const AdminDashboard = () => {
 
         } catch (err) {
             console.error('Global Fetch error:', err);
+            setFetchError('Failed to connect to the server. Please check your internet or try again later.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // ── Analytics & PDF Logic (Moved to top-level to avoid hook violations) ──
+    const { filteredTransactions, totalAmount, platformWebPct, platformMobilePct } = useMemo(() => {
+        const filtered = transactions.filter(tx => {
+            const status = (tx.status || '').toLowerCase();
+            const paymentStatus = (tx.paymentStatus || '').toLowerCase();
+            const isPaid = paymentStatus === 'paid' || paymentStatus === 'success' || paymentStatus === 'completed' || status === 'confirmed' || status === 'success' || status === 'completed';
+
+            if (!isPaid) return false;
+            if (filterType === 'all') return true;
+
+            const hasEvent = tx.items && tx.items.some(i => {
+                const n = (i.name || '').toLowerCase();
+                return i.stall === 'Events' || (i.id && i.id.toString().startsWith('event-')) || n.includes('booking') || n.includes('celebration') || n.includes('event');
+            });
+            const hasRide = tx.items && tx.items.some(i => (i.type === 'ride' || (i.id && i.id.toString().startsWith('ride-')) || (i.id && i.id.toString().startsWith('play-'))));
+
+            if (filterType === 'events') return hasEvent;
+            if (filterType === 'rides') return hasRide && !hasEvent;
+            return true;
+        }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        const total = filtered.reduce((acc, tx) => acc + (Number(tx.totalAmount) || Number(tx.amount) || 0), 0);
+        
+        const totalU = platformStats.total || (platformStats.web + platformStats.mobile) || 1;
+        const webPct = Math.round(((platformStats.web || 0) / totalU) * 100) || 0;
+        const mobilePct = Math.round(((platformStats.mobile || 0) / totalU) * 100) || 0;
+
+        return { 
+            filteredTransactions: filtered, 
+            totalAmount: total,
+            platformWebPct: webPct,
+            platformMobilePct: mobilePct
+        };
+    }, [transactions, filterType, platformStats]);
+
+    const generatePDF = () => {
+        try {
+            const doc = new jsPDF();
+            doc.setFontSize(18);
+            doc.text('Ethree Food Court - Transaction Report', 14, 22);
+            doc.setFontSize(11);
+            doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 30);
+
+            const grouped = filteredTransactions.reduce((groups, tx) => {
+                const date = new Date(tx.createdAt).toLocaleDateString();
+                if (!groups[date]) groups[date] = [];
+                groups[date].push(tx);
+                return groups;
+            }, {});
+
+            let yPos = 40;
+            Object.keys(grouped).forEach(date => {
+                const dateTrans = grouped[date];
+                const dayTotal = dateTrans.reduce((sum, tx) => sum + (tx.totalAmount || tx.amount || 0), 0);
+
+                if (yPos > 250) { doc.addPage(); yPos = 20; }
+                doc.setFontSize(14);
+                doc.setTextColor(0, 128, 128);
+                doc.text(`${date} - Total: Rs. ${dayTotal}`, 14, yPos);
+                yPos += 10;
+
+                const tableData = dateTrans.map(tx => [
+                    `#${tx._id.slice(-6).toUpperCase()}`,
+                    new Date(tx.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+                    tx.items ? tx.items.map(i => `${i.quantity}x ${i.name}`).join(', ').substring(0, 50) + (tx.items.length > 2 ? '...' : '') : 'N/A',
+                    `Rs. ${tx.totalAmount || tx.amount}`
+                ]);
+
+                autoTable(doc, {
+                    startY: yPos,
+                    head: [['Order ID', 'Time', 'Items', 'Amount']],
+                    body: tableData,
+                    theme: 'grid',
+                    headStyles: { fillColor: [41, 128, 185] },
+                    styles: { fontSize: 8 },
+                    margin: { left: 14, right: 14 }
+                });
+                yPos = doc.lastAutoTable.finalY + 15;
+            });
+
+            doc.setFontSize(16);
+            doc.setTextColor(255, 69, 0);
+            doc.text(`Grand Total Revenue: Rs. ${totalAmount}`, 14, yPos);
+            doc.save('ethree_food_court_transactions.pdf');
+        } catch (err) {
+            console.error("PDF Generation Error:", err);
+            alert("Failed to generate PDF.");
         }
     };
 
@@ -334,7 +450,7 @@ const AdminDashboard = () => {
         // Receipt Title
         doc.setFontSize(16);
         doc.setTextColor(0);
-        doc.text('Event Booking Receipt', 105, 45, { align: 'center' });
+        doc.text(`${booking.facility?.toLowerCase().includes('dome') ? 'Dome Booking' : 'Event'} Receipt`, 105, 45, { align: 'center' });
 
         // Customer Details
         doc.setFontSize(12);
@@ -540,10 +656,11 @@ const AdminDashboard = () => {
     };
 
     const tabs = [
-        { id: 'analytics', label: 'Analytics', icon: LayoutDashboard },
-        { id: 'rides', label: 'E3 Rides', icon: Gamepad2 },
-        { id: 'dine', label: 'Dine', icon: Utensils },
-        { id: 'bookings', label: 'Event Bookings', icon: Calendar },
+        { id: 'analytics', label: 'Analytics', Icon: LayoutDashboard },
+        { id: 'rides', label: 'E3 Rides', Icon: Gamepad2 },
+        { id: 'dine', label: 'Dine', Icon: Utensils },
+        { id: 'bookings', label: 'Event Bookings', Icon: Calendar },
+        { id: 'dome', label: 'Dome Booking', Icon: Ticket },
     ];
 
     const getVisibleProducts = () => {
@@ -560,51 +677,74 @@ const AdminDashboard = () => {
                 .filter(p => p.category === 'play')
                 .sort((a, b) => (b.isCombo ? 1 : 0) - (a.isCombo ? 1 : 0));
         }
-        if (activeTab === 'dine') return filtered.filter(p => p.category === 'dine' || !p.category);
+        if (activeTab === 'dine') return filtered.filter(p => p.category === 'dine');
         return [];
     };
 
     const visibleProducts = getVisibleProducts();
 
     return (
-        <div className="min-h-screen bg-gray-50 flex">
-            {/* Sidebar */}
-            <div className="w-64 bg-white border-r h-[calc(100vh-80px)] fixed left-0">
-                <div className="p-6">
-                    <h2 className="text-xl font-heading font-bold text-charcoal-grey">Admin Panel</h2>
-                </div>
-                <nav className="mt-4">
-                    {tabs.map((tab) => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
-                            className={`w-full flex items-center px-6 py-4 transition-colors ${activeTab === tab.id
-                                ? 'bg-riverside-teal/10 text-riverside-teal border-r-4 border-riverside-teal'
-                                : 'text-gray-500 hover:bg-gray-50'
-                                }`}
-                        >
-                            <tab.icon className="w-5 h-5 mr-3" />
-                            <span className="font-medium">{tab.label}</span>
-                        </button>
-                    ))}
-                </nav>
+        <div className="min-h-screen bg-gray-50 flex relative">
+            {/* Sidebar Overlay (Mobile) */}
+            <AnimatePresence>
+                {isSidebarOpen && window.innerWidth <= 1024 && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setIsSidebarOpen(false)}
+                        className="fixed inset-0 bg-black/50 z-[60] lg:hidden backdrop-blur-sm"
+                    />
+                )}
+            </AnimatePresence>
 
-                {/* Profile + Logout — pinned to sidebar bottom */}
-                <div className="absolute bottom-0 left-0 w-64 border-t border-gray-100 bg-white">
-                    {/* User info */}
+            {/* Sidebar */}
+            <motion.div 
+                initial={false}
+                animate={{ 
+                    x: isSidebarOpen ? 0 : -256,
+                    width: isSidebarOpen ? 256 : 0,
+                    opacity: isSidebarOpen ? 1 : 0
+                }}
+                className={`bg-white border-r h-full fixed left-0 z-[70] lg:relative ${!isSidebarOpen && 'lg:hidden'} flex flex-col`}
+            >
+                <div className="flex-1 overflow-y-auto custom-scrollbar">
+                    <div className="p-6 flex items-center justify-between">
+                        <h2 className="text-xl font-heading font-bold text-charcoal-grey">Admin Panel</h2>
+                        <button onClick={() => setIsSidebarOpen(false)} className="lg:hidden p-2 hover:bg-gray-100 rounded-lg text-gray-500">
+                            <X size={20} />
+                        </button>
+                    </div>
+                    <nav className="mt-4">
+                        {tabs.map((tab) => (
+                            <button
+                                key={tab.id}
+                                onClick={() => {
+                                    setActiveTab(tab.id);
+                                    if (window.innerWidth <= 1024) setIsSidebarOpen(false);
+                                }}
+                                className={`w-full flex items-center px-6 py-4 transition-colors ${activeTab === tab.id
+                                    ? 'bg-riverside-teal/10 text-riverside-teal border-r-4 border-riverside-teal'
+                                    : 'text-gray-500 hover:bg-gray-50'
+                                    }`}
+                            >
+                                <tab.Icon className="w-5 h-5 mr-3" />
+                                <span className="font-medium">{tab.label}</span>
+                            </button>
+                        ))}
+                    </nav>
+                </div>
+
+                {/* Profile + Logout — now in the flex flow at bottom */}
+                <div className="border-t border-gray-100 bg-white shrink-0">
                     <div className="flex items-center gap-3 px-5 py-4">
                         <div className="w-9 h-9 rounded-full bg-gradient-to-br from-riverside-teal to-teal-700 flex items-center justify-center text-white font-black text-sm shrink-0">
                             {user?.name
                                 ? user.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()
                                 : (user?.mobile?.slice(-2) || 'A')}
                         </div>
-                        {/* <div className="min-w-0">
-                            <p className="font-bold text-sm text-charcoal-grey truncate">{user?.name || 'Admin'}</p>
-                            <p className="text-[11px] text-gray-400 truncate">+91 {user?.mobile || ''}</p>
-                        </div> */}
                     </div>
 
-                    {/* Actions */}
                     <div className="px-3 pb-4 flex flex-col gap-1">
                         <button
                             onClick={() => navigate('/profile')}
@@ -622,33 +762,164 @@ const AdminDashboard = () => {
                         </button>
                     </div>
                 </div>
-            </div>
+            </motion.div>
 
             {/* Main Content */}
-            <div className="flex-1 ml-64 p-10">
+            <div className={`flex-1 transition-all duration-300 p-4 lg:p-10 relative ${isSidebarOpen ? 'lg:ml-0 overflow-hidden' : ''}`}>
+                {/* Header Toggle */}
+                <div className="mb-8 flex items-center gap-4">
+                    <button 
+                        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                        className="p-2.5 bg-white border border-gray-100 shadow-sm rounded-xl text-charcoal-grey hover:bg-gray-50 transition-colors"
+                    >
+                        {isSidebarOpen ? <X size={20} className="text-riverside-teal" /> : <Menu size={20} />}
+                    </button>
+                    
+                    <div className="flex-1">
+                        <h1 className="text-2xl lg:text-3xl font-heading font-black text-charcoal-grey capitalize">{activeTab}</h1>
+                        <p className="text-gray-400 text-xs lg:text-sm mt-0.5">Manage your Ethree Food Court operations.</p>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        {activeTab !== 'analytics' && (
+                            <button
+                                onClick={fetchData}
+                                disabled={isLoading}
+                                className={`flex items-center gap-2 text-xs text-gray-500 hover:text-riverside-teal font-bold transition-colors bg-white px-3 py-2 rounded-lg border border-gray-100 shadow-sm ${isLoading ? 'opacity-50' : ''}`}
+                            >
+                                <RefreshCw size={13} className={isLoading ? 'animate-spin' : ''} />
+                                <span className="hidden sm:inline">Refresh</span>
+                            </button>
+                        )}
+                        <button
+                            onClick={handleLogout}
+                            className="p-2.5 bg-red-50 text-red-500 hover:bg-red-100 transition-colors rounded-xl flex items-center gap-2 font-bold text-xs"
+                            title="Logout"
+                        >
+                            <Power size={18} />
+                            <span className="hidden sm:inline">Logout</span>
+                        </button>
+                    </div>
+                </div>
+
+                {isLoading && (
+                    <div className="absolute inset-x-0 top-0 h-1 z-50 overflow-hidden">
+                        <motion.div
+                            initial={{ x: '-100%' }}
+                            animate={{ x: '100%' }}
+                            transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+                            className="h-full w-full bg-riverside-teal shadow-[0_0_10px_#1a73e8]"
+                        />
+                    </div>
+                )}
+
+                {fetchError && (
+                    <div className="mb-6 bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center justify-between text-red-600">
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center">
+                                <X size={16} />
+                            </div>
+                            <div>
+                                <p className="text-sm font-bold">Fetch Error</p>
+                                <p className="text-xs opacity-80">{fetchError}</p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={fetchData}
+                            className="bg-red-600 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-red-700 transition-colors"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                )}
+
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
+                    className={isLoading ? "pointer-events-none opacity-60 grayscale-[0.2]" : ""}
                 >
-                    <header className="mb-10 flex justify-between items-center">
+                    {activeTab === 'dome' && (
                         <div>
-                            <h1 className="text-3xl font-heading font-bold text-charcoal-grey">
-                                {tabs.find(t => t.id === activeTab).label}
-                            </h1>
-                            <p className="text-gray-500 mt-2">Manage your Ethree Food Court operations seamlessly.</p>
+                            <div className="flex justify-between items-center mb-6">
+                                <div>
+                                    <h2 className="text-xl font-bold text-charcoal-grey">Dome Bookings</h2>
+                                    <p className="text-sm text-gray-500">Manage private immersive dome sessions and attendance.</p>
+                                </div>
+                                <button
+                                    onClick={fetchData}
+                                    className="flex items-center gap-2 text-sm text-gray-500 hover:text-riverside-teal font-bold transition-colors bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm"
+                                >
+                                    <RefreshCw size={16} />
+                                    Refresh Sessions
+                                </button>
+                            </div>
+
+                            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left">
+                                        <thead className="border-b border-gray-100 bg-gray-50/50">
+                                            <tr>
+                                                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Session ID</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Customer</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Date & Time</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Guests</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-50">
+                                            {bookings.filter(b => b.facility?.toLowerCase().includes('dome')).slice(0, bookingsVisibleCount).map((booking) => (
+                                                <tr key={booking.id} className="hover:bg-gray-50 transition-colors">
+                                                    <td className="px-6 py-4 text-xs font-mono text-gray-900 font-bold">
+                                                        #{booking.bookingId || (booking.id && booking.id.toString().slice(-6).toUpperCase())}
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <div className="text-sm font-bold text-charcoal-grey">{booking.name}</div>
+                                                        <div className="text-[11px] text-gray-400 font-medium">+91 {booking.mobile}</div>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm text-gray-600 font-medium">
+                                                        {new Date(booking.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                                                        <span className="text-gray-300 mx-2">|</span>
+                                                        <span className="text-riverside-teal font-bold">{booking.time}</span>
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <span className="px-3 py-1 bg-riverside-teal/5 text-riverside-teal rounded-lg font-bold text-xs border border-riverside-teal/10">
+                                                            {booking.guests || booking.quantity} PERS
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 flex items-center justify-end gap-3">
+                                                        <button
+                                                            onClick={() => handleDownloadReceipt(booking)}
+                                                            className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-200 text-gray-600 hover:text-riverside-teal hover:border-riverside-teal rounded-lg text-xs font-bold transition-all shadow-sm"
+                                                        >
+                                                            <Download size={14} />
+                                                            Receipt
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleDeleteBooking(booking.id)}
+                                                            className="p-1.5 text-gray-300 hover:text-red-500 transition-colors"
+                                                            title="Cancel Booking"
+                                                        >
+                                                            <Trash2 size={16} />
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {bookings.filter(b => b.facility?.toLowerCase().includes('dome')).length === 0 && (
+                                                <tr>
+                                                    <td colSpan="5" className="px-6 py-12 text-center">
+                                                        <div className="flex flex-col items-center gap-3 grayscale opacity-30">
+                                                            <Ticket size={48} className="text-gray-400" />
+                                                            <p className="text-sm font-bold text-gray-400">No Dome Sessions Found</p>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
-                        <button
-                            onClick={handleLogout}
-                            className="flex items-center text-red-500 hover:text-red-600 font-medium"
-                        >
-                            <Power className="w-5 h-5 mr-2" />
-                            Logout
-                        </button>
-                    </header>
-
-
-
+                    )}
 
                     {activeTab === 'bookings' && (
                         <div>
@@ -675,7 +946,7 @@ const AdminDashboard = () => {
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-50">
-                                            {bookings.slice(0, bookingsVisibleCount).map((booking) => (
+                                            {bookings.filter(b => !b.facility?.toLowerCase().includes('dome')).slice(0, bookingsVisibleCount).map((booking) => (
                                                 <tr key={booking.id} className="hover:bg-gray-50 transition-colors">
                                                     <td className="px-5 py-3 text-xs font-mono text-gray-900 font-medium">#{booking.bookingId || booking.id.split('-')[0]}</td>
                                                     <td className="px-5 py-3">
@@ -712,9 +983,9 @@ const AdminDashboard = () => {
                                                     </td>
                                                 </tr>
                                             ))}
-                                            {bookings.length === 0 && (
+                                            {bookings.filter(b => !b.facility?.toLowerCase().includes('dome')).length === 0 && (
                                                 <tr>
-                                                    <td colSpan="5" className="px-5 py-8 text-center text-sm text-gray-400 font-medium">
+                                                    <td colSpan="6" className="px-5 py-8 text-center text-sm text-gray-400 font-medium">
                                                         No event bookings found.
                                                     </td>
                                                 </tr>
@@ -762,8 +1033,12 @@ const AdminDashboard = () => {
                                     <div key={item._id} className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 group relative hover:shadow-md transition-all">
                                         <div className="relative h-40 overflow-hidden">
                                             <img
-                                                src={item.image}
+                                                src={item.image || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
                                                 alt={item.name}
+                                                onError={(e) => {
+                                                    e.target.src = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80';
+                                                    e.target.onerror = null;
+                                                }}
                                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                                             />
 
@@ -841,8 +1116,21 @@ const AdminDashboard = () => {
                                     <div key={ride._id} className="bg-white backdrop-blur-md rounded-2xl overflow-hidden border border-gray-200 hover:shadow-lg transition-all group flex flex-col w-full shadow-sm relative">
                                         <div className="h-40 overflow-hidden relative">
                                             <img
-                                                src={ride.image}
+                                                src={ride.image || 'https://images.unsplash.com/photo-1534073828943-f801091bb18c?auto=format&fit=crop&w=600&q=80'}
                                                 alt={ride.name}
+                                                onError={(e) => {
+                                                    console.log(`Image failed for ${ride.name}, attempting fallback...`);
+                                                    if (ride.isCombo && (ride.images?.length > 0 || ride.comboImages?.length > 0)) {
+                                                        const fallback = (ride.images || ride.comboImages)[0];
+                                                        if (e.target.src !== fallback) {
+                                                            e.target.src = fallback;
+                                                            return;
+                                                        }
+                                                    }
+                                                    // Ultimate fallback
+                                                    e.target.src = 'https://images.unsplash.com/photo-1534073828943-f801091bb18c?auto=format&fit=crop&w=600&q=80';
+                                                    e.target.onerror = null; // Prevent loops
+                                                }}
                                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                             />
                                             <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-md px-2 py-1 rounded-lg text-sm font-bold text-sunset-orange border border-sunset-orange/50 shadow-lg">
@@ -925,93 +1213,7 @@ const AdminDashboard = () => {
 
 
 
-                    {activeTab === 'analytics' && (() => {
-                        const filteredTransactions = transactions.filter(tx => {
-                            const status = (tx.status || '').toLowerCase();
-                            const paymentStatus = (tx.paymentStatus || '').toLowerCase();
-                            const isPaid = paymentStatus === 'paid' || paymentStatus === 'success' || paymentStatus === 'completed' || status === 'confirmed' || status === 'success' || status === 'completed';
-
-                            if (!isPaid) return false;
-
-                            // Filter Logic
-                            if (filterType === 'all') return true;
-
-                            const hasEvent = tx.items && tx.items.some(i => {
-                                const n = (i.name || '').toLowerCase();
-                                return i.stall === 'Events' || (i.id && i.id.toString().startsWith('event-')) || n.includes('booking') || n.includes('celebration') || n.includes('event');
-                            });
-                            const hasRide = tx.items && tx.items.some(i => (i.type === 'ride' || (i.id && i.id.toString().startsWith('ride-')) || (i.id && i.id.toString().startsWith('play-'))));
-
-                            if (filterType === 'events') return hasEvent;
-                            if (filterType === 'rides') return hasRide && !hasEvent; // Prioritize event if mixed? Or show in both? Let's say strictly rides here.
-                            // if (filterType === 'other') return !hasEvent && !hasRide;
-
-                            return true;
-                        }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-                        const totalAmount = filteredTransactions.reduce((acc, tx) => acc + (Number(tx.totalAmount) || Number(tx.amount) || 0), 0);
-
-                        // Platform Stats Calculation (If API fails, fallback to rudimentary calculation from logs/DB if needed, but we rely on API)
-                        const totalUsers = platformStats.total || (platformStats.web + platformStats.mobile) || 1;
-                        const webPercent = Math.round(((platformStats.web || 0) / totalUsers) * 100) || 0;
-                        const mobilePercent = Math.round(((platformStats.mobile || 0) / totalUsers) * 100) || 0;
-
-                        const generatePDF = () => {
-                            try {
-                                const doc = new jsPDF();
-                                doc.setFontSize(18);
-                                doc.text('Ethree Food Court - Transaction Report', 14, 22);
-                                doc.setFontSize(11);
-                                doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 30);
-
-                                const grouped = filteredTransactions.reduce((groups, tx) => {
-                                    const date = new Date(tx.createdAt).toLocaleDateString();
-                                    if (!groups[date]) groups[date] = [];
-                                    groups[date].push(tx);
-                                    return groups;
-                                }, {});
-
-                                let yPos = 40;
-                                Object.keys(grouped).forEach(date => {
-                                    const dateTrans = grouped[date];
-                                    const dayTotal = dateTrans.reduce((sum, tx) => sum + (tx.totalAmount || tx.amount || 0), 0);
-
-                                    if (yPos > 250) { doc.addPage(); yPos = 20; }
-                                    doc.setFontSize(14);
-                                    doc.setTextColor(0, 128, 128);
-                                    doc.text(`${date} - Total: Rs. ${dayTotal}`, 14, yPos);
-                                    yPos += 10;
-
-                                    const tableData = dateTrans.map(tx => [
-                                        `#${tx._id.slice(-6).toUpperCase()}`,
-                                        new Date(tx.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
-                                        tx.items ? tx.items.map(i => `${i.quantity}x ${i.name}`).join(', ').substring(0, 50) + (tx.items.length > 2 ? '...' : '') : 'N/A',
-                                        `Rs. ${tx.totalAmount || tx.amount}`
-                                    ]);
-
-                                    autoTable(doc, {
-                                        startY: yPos,
-                                        head: [['Order ID', 'Time', 'Items', 'Amount']],
-                                        body: tableData,
-                                        theme: 'grid',
-                                        headStyles: { fillColor: [41, 128, 185] },
-                                        styles: { fontSize: 8 },
-                                        margin: { left: 14, right: 14 }
-                                    });
-                                    yPos = doc.lastAutoTable.finalY + 15;
-                                });
-
-                                doc.setFontSize(16);
-                                doc.setTextColor(255, 69, 0);
-                                doc.text(`Grand Total Revenue: Rs. ${totalAmount}`, 14, yPos);
-                                doc.save('ethree_food_court_transactions.pdf');
-                            } catch (err) {
-                                console.error("PDF Generation Error:", err);
-                                alert("Failed to generate PDF.");
-                            }
-                        };
-
-                        return (
+                    {activeTab === 'analytics' && (
                             <div className="space-y-8">
                                 {/* ══════════════════════════════════════ */}
                                 {/* ── Daily Sales Section ── */}
@@ -1196,7 +1398,7 @@ const AdminDashboard = () => {
                                         </div>
                                         <div>
                                             <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Dine Items</p>
-                                            <p className="text-2xl font-bold text-charcoal-grey">{products.filter(p => p.category === 'dine' || !p.category).length}</p>
+                                            <p className="text-2xl font-bold text-charcoal-grey">{products.filter(p => p.category === 'dine').length}</p>
                                         </div>
                                     </div>
                                     {/* Total Revenue */}
@@ -1246,12 +1448,12 @@ const AdminDashboard = () => {
                                             </div>
                                         </div>
                                         <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden flex">
-                                            <div className="bg-blue-500 h-full transition-all" style={{ width: `${webPercent}%` }} />
-                                            <div className="bg-purple-500 h-full transition-all" style={{ width: `${mobilePercent}%` }} />
+                                            <div className="bg-blue-500 h-full transition-all" style={{ width: `${platformWebPct}%` }} />
+                                            <div className="bg-purple-500 h-full transition-all" style={{ width: `${platformMobilePct}%` }} />
                                         </div>
                                         <div className="flex justify-between text-xs text-gray-400 mt-2 font-bold">
-                                            <span>🌐 Web: {webPercent}%</span>
-                                            <span>📱 Mobile: {mobilePercent}%</span>
+                                            <span>🌐 Web: {platformWebPct}%</span>
+                                            <span>📱 Mobile: {platformMobilePct}%</span>
                                         </div>
                                     </div>
 
@@ -1359,8 +1561,7 @@ const AdminDashboard = () => {
                                     )}
                                 </div>
                             </div>
-                        );
-                    })()}
+                        )}
 
                     {/* Sponsors Section */}
                     {activeTab === 'sponsors' && (

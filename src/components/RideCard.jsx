@@ -24,9 +24,9 @@ const RideCard = ({ ride }) => {
         return () => clearInterval(interval);
     }, [galleryImages]);
 
-    const displayImage = galleryImages.length > 0
+    const displayImage = (galleryImages.length > 0
         ? galleryImages[currentImgIndex]
-        : ride.image;
+        : ride.image) || '/blur-background-vibrant-ferris-wheel-600nw-2588560711.webp';
 
     const handleAddToCart = (e) => {
         e.stopPropagation();
@@ -49,15 +49,14 @@ const RideCard = ({ ride }) => {
     };
 
     return (
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl overflow-hidden border border-white/20 hover:bg-white/20 transition-all duration-500 group flex flex-col aspect-[3/5] md:aspect-[3/4] w-full shadow-lg hover:shadow-2xl hover:shadow-sunset-orange/20 hover:-translate-y-2">
+        <div className="bg-white/10 backdrop-blur-md rounded-2xl overflow-hidden border border-white/20 hover:bg-white/20 transition-all duration-500 group flex flex-col aspect-[3/4.8] md:aspect-[3/4] w-full shadow-lg hover:shadow-2xl hover:shadow-sunset-orange/20 hover:-translate-y-2">
             <div className="h-[60%] overflow-hidden relative">
                 <img
                     src={displayImage}
                     alt={ride.name || ride.title}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                     onError={(e) => {
-                        e.target.style.display = 'none';
-                        e.target.parentElement.classList.add('bg-charcoal-grey'); // Fallback bg
+                        e.target.src = '/blur-background-vibrant-ferris-wheel-600nw-2588560711.webp';
                     }}
                 />
                 {ride.isCombo && (
@@ -90,7 +89,9 @@ const RideCard = ({ ride }) => {
 
             <div className="p-3 md:p-4 flex flex-col h-[40%] justify-between bg-white">
                 <div className="flex flex-col items-center justify-center">
-                    <h3 className="text-charcoal-grey font-bold leading-tight text-center text-sm">{ride.name || ride.title}</h3>
+                    <h3 className="text-charcoal-grey font-bold leading-tight text-center text-sm w-full truncate px-2" title={ride.name || ride.title}>
+                        {ride.name || ride.title}
+                    </h3>
                     <p className="font-heading font-black text-sunset-orange text-lg mt-1">
                         {typeof ride.price === 'number' ? `₹${ride.price}` : ride.price}
                     </p>

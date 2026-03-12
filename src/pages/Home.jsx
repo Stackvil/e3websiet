@@ -8,7 +8,7 @@ import { API_URL } from '../config/api';
 import RideCard from '../components/RideCard';
 import RideSkeleton from '../components/RideSkeleton';
 // import Sponsors from '../components/Sponsors';
-import localProducts from '../data/products.json';
+// import Sponsors from '../components/Sponsors';
 
 const Home = () => {
     const { addToCart, toggleCart, rideItems, setRideItems } = useStore();
@@ -19,31 +19,21 @@ const Home = () => {
 
     useEffect(() => {
         const fetchActivities = async () => {
-            if (rideItems && rideItems.length > 0) {
-                setActivities(rideItems);
-                setIsLoading(false);
-                return;
-            }
-
             setIsLoading(true);
-            let data = [];
             try {
                 const res = await fetch(`${API_URL}/e3/rides?all=true`);
                 if (!res.ok) throw new Error('API Failed');
-                data = await res.json();
+                const data = await res.json();
                 setRideItems(data);
-            } catch (err) {
-                console.warn("Failed to fetch E3 rides from API, using local data", err);
-                data = localProducts.filter(item => item.category === 'play');
-            }
-
-            if (data) {
                 setActivities(data);
+            } catch (err) {
+                console.error("Failed to fetch E3 rides from API", err);
+            } finally {
+                setIsLoading(false);
             }
-            setIsLoading(false);
         };
         fetchActivities();
-    }, [rideItems, setRideItems]);
+    }, [setRideItems]);
 
     const philosophy = [
         { title: 'Eat', icon: <Utensils className="text-white" size={32} />, color: 'bg-sunset-orange', desc: 'A Gastronomic journey through the best stalls in Vijayawada.' },
@@ -77,7 +67,7 @@ const Home = () => {
 
                     <div className="w-full">
                         {/* Changed grid-cols-3 to grid-cols-2 for better mobile layout */}
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                             {isLoading ? (
                                 // Show 12 skeletons while loading (enough to fill a few rows on most screens)
                                 [...Array(12)].map((_, i) => (

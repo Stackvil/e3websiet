@@ -15,6 +15,7 @@ const YourTickets = () => {
     const { user } = useStore();
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [expandedOrder, setExpandedOrder] = useState(null);
     const [selectedOrderForInvoice, setSelectedOrderForInvoice] = useState(null);
     const [activeTab, setActiveTab] = useState('rides');
@@ -28,9 +29,12 @@ const YourTickets = () => {
                 if (res.ok) {
                     const data = await res.json();
                     setOrders(data);
+                } else {
+                    setError("Unable to load tickets. Please try logging out and back in.");
                 }
             } catch (err) {
                 console.error("Failed to fetch orders", err);
+                setError("Connection issue. Please check your internet.");
             } finally {
                 setLoading(false);
             }
@@ -136,9 +140,10 @@ const YourTickets = () => {
             <div className="min-h-screen bg-creamy-white pt-24 pb-12 px-6 flex flex-col items-center justify-center text-center">
                 <Ticket size={64} className="text-gray-300 mb-4" />
                 <h2 className="text-2xl font-heading font-bold text-charcoal-grey mb-2">No Tickets Found</h2>
-                <p className="text-gray-500 mb-8 max-w-xs">You haven't booked any tickets yet. Start exploring our rides!</p>
+                {error && <p className="text-red-500 mb-4 text-sm font-bold">{error}</p>}
+                <p className="text-gray-500 mb-8 max-w-xs">{error ? 'There was a problem retrieving your tickets.' : "You haven't booked any tickets yet. Start exploring our rides!"}</p>
                 <Link to="/" className="btn-orange px-8 py-3 rounded-xl flex items-center gap-2">
-                    Book Now <ArrowRight size={18} />
+                    {error ? 'Go Home' : 'Book Now'} <ArrowRight size={18} />
                 </Link>
             </div>
         );
@@ -307,10 +312,8 @@ const YourTickets = () => {
                                         {/* Card Header */}
                                         <div className="p-5 flex items-start justify-between border-b border-gray-50">
                                             <div className="flex gap-4">
-                                                <div className="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center border border-gray-100 shrink-0">
-                                                    <div className="w-8 h-8 rounded-lg bg-sunset-orange/10 flex items-center justify-center text-sunset-orange font-black text-xs">
-                                                        E3
-                                                    </div>
+                                                <div className="w-14 h-14 bg-gray-50 rounded-2xl p-2.5 flex items-center justify-center border border-gray-100 shrink-0 overflow-hidden">
+                                                    <img src="/logo.jpeg" alt="E3 Logo" className="w-full h-full object-contain" />
                                                 </div>
                                                 <div>
                                                     <h3 className="font-bold text-charcoal-grey text-lg leading-tight uppercase tracking-tight">Ethree Food Court</h3>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Ticket, Users, Zap, Trophy, Filter, ArrowRight } from 'lucide-react';
 import useStore from '../store/useStore';
-import localProducts from '../data/products.json';
+// import localProducts from '../data/products.json';
 import { API_URL } from '../config/api';
 
 const ComboSlideshow = ({ images, name }) => {
@@ -138,7 +138,7 @@ const Play = () => {
                 </div>
 
                 {/* Activities Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
                     <AnimatePresence mode="popLayout">
                         {filteredActivities.map((activity, i) => (
                             <motion.div

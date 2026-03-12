@@ -1,13 +1,13 @@
 [
     {
-        "name": "Mega Combo Pack",
+        "name": "Mega Combo Pack(Kids)",
         "category": "play",
         "price": 500,
-        "ageGroup": "All Ages",
+        "ageGroup": "Kids",
         "type": "special",
         "status": "on",
         "image": "/blur-background-vibrant-ferris-wheel-600nw-2588560711.webp",
-        "desc": "Get any 5 exhilaring rides for just \u20b9500! The ultimate fun package.",
+        "desc": "Get any 5 exhilaring rides for just \u20b9500! The ultimate fun package for kids.",
         "isCombo": true,
         "comboImages": [
             "/bumping%20cars%20single/IMG_8417.jpg",
@@ -18,6 +18,21 @@
         ],
         "rideCount": 5,
         "_id": "combo-1"
+    },
+    {
+        "name": "Mega Combo Pack(Adults)",
+        "category": "play",
+        "price": 500,
+        "ageGroup": "Adults",
+        "type": "special",
+        "status": "on",
+        // Deliberately empty image to test fallback
+        "image": "", 
+        "desc": "The ultimate adrenaline package for adults. Select any 5 thrilling rides.",
+        "isCombo": true,
+        "comboImages": [],
+        "rideCount": 5,
+        "_id": "combo-2"
     },
     {
         "name": "Celebration Zone",

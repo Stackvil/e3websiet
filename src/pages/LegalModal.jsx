@@ -71,8 +71,27 @@ const AboutContent = () => (
             </div>
         </FadeIn>
 
+        <FadeIn delay={0.2}>
+            <SectionCard icon={Building} title="Founder's Vision">
+                <p className="text-sm italic border-l-3 border-riverside-teal pl-4 py-1 bg-gray-50/50 rounded-r-lg">
+                    "We designed an ample space for all cuisines and play zone activities to suit all ages and promote local talent."
+                </p>
+                <div className="flex items-center gap-3 mt-4">
+                    <img
+                        src="/jaynarayana profile.jpeg"
+                        alt="Jayanarayana Kureti"
+                        className="w-24 h-24 rounded-full object-cover object-top border-2 border-riverside-teal/20"
+                    />
+                    <div>
+                        <p className="text-xs font-bold text-charcoal-grey">Jayanarayana Kureti</p>
+                        <p className="text-[10px] text-gray-400">Founder & CEO</p>
+                    </div>
+                </div>
+            </SectionCard>
+        </FadeIn>
+
         <div className="grid md:grid-cols-2 gap-4">
-            <FadeIn delay={0.2}>
+            <FadeIn delay={0.3}>
                 <div className="bg-gradient-to-br from-riverside-teal to-teal-700 p-5 rounded-2xl text-white h-full relative overflow-hidden">
                     <div className="relative z-10">
                         <Store className="w-8 h-8 mb-3 text-teal-200" />
@@ -84,7 +103,7 @@ const AboutContent = () => (
                 </div>
             </FadeIn>
 
-            <FadeIn delay={0.3}>
+            <FadeIn delay={0.4}>
                 <div className="bg-gradient-to-br from-sunset-orange to-orange-600 p-5 rounded-2xl text-white h-full relative overflow-hidden">
                     <div className="relative z-10">
                         <Users className="w-8 h-8 mb-3 text-orange-200" />
@@ -96,21 +115,6 @@ const AboutContent = () => (
                 </div>
             </FadeIn>
         </div>
-
-        <FadeIn delay={0.4}>
-            <SectionCard icon={Building} title="Founder's Vision">
-                <p className="text-sm italic border-l-3 border-riverside-teal pl-4 py-1 bg-gray-50/50 rounded-r-lg">
-                    "We designed an ample space for all cuisines and play zone activities to suit all ages and promote local talent."
-                </p>
-                <div className="flex items-center gap-3 mt-4">
-                    <div className="w-8 h-8 bg-charcoal-grey rounded-full flex items-center justify-center text-white text-[10px] font-bold">JK</div>
-                    <div>
-                        <p className="text-xs font-bold text-charcoal-grey">Jayanarayana Kureti</p>
-                        <p className="text-[10px] text-gray-400">Founder & CEO</p>
-                    </div>
-                </div>
-            </SectionCard>
-        </FadeIn>
     </div>
 );
 
@@ -118,7 +122,7 @@ const PrivacyContent = () => (
     <div className="space-y-4">
         <FadeIn delay={0.1}>
             <p className="text-sm text-gray-500 mb-4 leading-relaxed">
-                <span className="font-bold text-charcoal-grey uppercase tracking-wider">Ethree Food Court</span> protects any information you give when visiting the Website. Effective from May 1st, 2019.
+                <span className="font-bold text-charcoal-grey uppercase tracking-wider">Ethree Food Court</span> protects any information you give when visiting the Website. Effective from May 1st, 2026.
             </p>
         </FadeIn>
 

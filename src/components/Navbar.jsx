@@ -41,6 +41,7 @@ const Navbar = () => {
         { name: 'Philosophy', href: '#philosophy' },
         { name: 'Cuisine', href: '#cuisine' },
         { name: 'Recreation', href: '#recreation' },
+        { name: 'Dome Booking', href: '/dome-booking' },
     ]
 
     const handleLogout = async () => {
@@ -78,6 +79,12 @@ const Navbar = () => {
                         <a
                             key={link.name}
                             href={link.href}
+                            onClick={(e) => {
+                                if (link.href.startsWith('/')) {
+                                    e.preventDefault();
+                                    navigate(link.href);
+                                }
+                            }}
                             className="text-xs uppercase tracking-[0.2em] font-bold text-white/80 hover:text-white transition-colors relative group"
                         >
                             {link.name}

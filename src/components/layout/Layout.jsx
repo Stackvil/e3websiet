@@ -30,6 +30,7 @@ const Header = () => {
         { name: 'Home', path: '/' },
         { name: 'Dine', path: '/dine' },
         { name: 'Event Booking', path: '/events' },
+        { name: 'Dome Booking', path: '/dome-booking' },
         ...(user ? [{ name: 'Your Tickets', path: '/tickets' }] : []),
         { name: 'Contact', path: '/contact' },
     ];
