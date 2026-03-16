@@ -101,9 +101,9 @@ const Success = () => {
     const totalAmount = subtotal + gstAmount;
 
     const isEventOrder = bookingItems.some(item =>
-        (item.id && item.id.toString().startsWith('event-')) ||
+        (item.id && (item.id.toString().startsWith('event-') || item.id.toString().startsWith('booking-'))) ||
         (item.name && item.name.toLowerCase().includes('booking')) ||
-        item.stall === 'Events'
+        item.stall === 'Events' || item.stall === 'EventSpace' || item.stall === 'PartySpace' || item.stall === 'Zone'
     );
 
     const isDomeOrder = bookingItems.some(item =>

@@ -286,7 +286,11 @@ const YourTickets = () => {
                 itemName.includes('dining') ||
                 itemName.includes('dome') ||
                 itemName.includes('suite') ||
-                itemName.includes('lounge');
+                itemName.includes('lounge') ||
+                item.stall === 'PartySpace' ||
+                item.stall === 'EventSpace' ||
+                item.stall === 'Zone' ||
+                (item.id && item.id.toString().startsWith('booking-'));
         });
 
         if (isEventOrder) {
@@ -524,13 +528,11 @@ const YourTickets = () => {
                                                                     return (
                                                                         <div key={ticketId + tIdx} className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
                                                                             <div className="w-28 h-28 shrink-0 bg-white p-2 border rounded-xl flex items-center justify-center overflow-visible">
-                                                                                {isDomeTicket ? (
-                                                                                    <Calendar size={24} className="text-blue-500" />
-                                                                                ) : qrCode ? (
-                                                                                    <div className="flex-shrink-0 flex flex-col items-center justify-center h-full">
+                                                                                {qrCode || isEventOrder ? (
+                                                                                     <div className="flex-shrink-0 flex flex-col items-center justify-center h-full">
                                                                                         <div className="relative">
                                                                                             <img
-                                                                                                src={`https://api.qrserver.com/v1/create-qr-code/?size=85x85&data=${encodeURIComponent(qrCode)}&margin=2`}
+                                                                                                src={`https://api.qrserver.com/v1/create-qr-code/?size=85x85&data=${encodeURIComponent(qrCode || ticket.orderId || order._id)}&margin=2`}
                                                                                                 alt="QR Code"
                                                                                                 className={`w-[72px] h-[72px] rounded-md ${expired ? 'grayscale' : ''}`}
                                                                                             />

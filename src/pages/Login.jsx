@@ -13,9 +13,14 @@ const Login = ({ location = 'E3' }) => {
     const navigate = useNavigate();
 
     // Auto-redirect admin users away from login page to admin dashboard
+    // Auto-redirect employees to scanner page
     useEffect(() => {
-        if (user && user.role === 'admin') {
-            navigate('/admin', { replace: true });
+        if (user) {
+            if (user.role === 'admin') {
+                navigate('/admin', { replace: true });
+            } else if (user.role === 'employee') {
+                navigate('/scanner', { replace: true });
+            }
         }
     }, [user, navigate]);
 
@@ -59,6 +64,8 @@ const Login = ({ location = 'E3' }) => {
         setUser(userData);
         if (userData.role === 'admin') {
             navigate('/admin');
+        } else if (userData.role === 'employee') {
+            navigate('/scanner');
         } else {
             if (location === 'E4') {
                 navigate('/events');
@@ -134,7 +141,7 @@ const Login = ({ location = 'E3' }) => {
                         <>
                             <h1 className="text-3xl font-heading font-bold text-charcoal-grey mb-2">Welcome Back!</h1>
                             <p className="text-xl font-bold text-sunset-orange mb-1">
-                                {user.role === 'admin' ? 'Admin' : (user.name || user.mobile)}
+                                {user.role === 'admin' ? 'Admin' : (user.role === 'employee' ? 'Employee' : (user.name || user.mobile))}
                             </p>
                             <p className="text-gray-400 text-sm mb-8">{user.mobile}</p>
 
@@ -146,6 +153,17 @@ const Login = ({ location = 'E3' }) => {
                                     className="w-full bg-riverside-teal text-white mb-3 py-4 rounded-xl font-bold text-lg hover:shadow-lg transition-all flex items-center justify-center gap-2"
                                 >
                                     Go to Admin Dashboard
+                                </button>
+                            )}
+
+                            {user.role === 'employee' && (
+                                <button
+                                    onClick={() => {
+                                        navigate('/scanner', { replace: true });
+                                    }}
+                                    className="w-full bg-sunset-orange text-white mb-3 py-4 rounded-xl font-bold text-lg hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                                >
+                                    Open QR Scanner
                                 </button>
                             )}
 

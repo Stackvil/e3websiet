@@ -198,159 +198,164 @@ const FooterInfoBar = ({ isAdmin }) => {
 
 const Layout = ({ children }) => {
     const location = useLocation();
+    const { user } = useStore();
     const [showDevContact, setShowDevContact] = useState(false);
     const isAdmin = location.pathname.startsWith('/admin');
     const [legalDoc, setLegalDoc] = useState(null);
 
     return (
         <div className="flex flex-col min-h-screen">
-            <Header />
-            <main className="flex-grow pb-12">
+            {(!user || user.role !== 'employee') && !isAdmin ? <Header /> : null}
+            <main className={`flex-grow ${user?.role === 'employee' || isAdmin ? 'pb-0' : 'pb-12'}`}>
                 {children}
             </main>
-            <footer className={`bg-white border-t border-gray-100 pt-16 pb-16 md:pb-24 px-6 mt-auto transition-all duration-300 ${isAdmin ? 'md:ml-64' : ''}`}>
-                <div className="container mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
-                    <div className="col-span-2">
-                        <Link to="/" className="inline-block mb-8 group">
-                            <Logo className="scale-90 origin-left transition-transform group-hover:scale-95" />
-                        </Link>
-                        <p className="text-gray-500 max-w-sm leading-relaxed text-sm font-medium">
-                            Eat, Enjoy and Entertain - Vijayawada's premier open-air family hub on the banks of River Krishna . Experience the ultimate outdoor experience.
-                        </p>
-                    </div>
-                    <div>
-                        <h3 className="font-bold mb-8 uppercase text-sunset-orange text-[10px] tracking-[0.2em]">Connect</h3>
-                        <ul className="space-y-5 font-bold text-sm text-charcoal-grey">
-                            <li className="flex items-center gap-3 group cursor-default transition-colors hover:text-sunset-orange">
-                                <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-sunset-orange group-hover:bg-sunset-orange group-hover:text-white transition-all">
-                                    <Phone size={14} />
-                                </div>
-                                +91 70369 23456
-                            </li>
-                            <li>
-                                <a 
-                                    href="https://www.google.com/maps/place/Ethree/@16.5069905,80.6153581,17z/data=!3m1!4b1!4m6!3m5!1s0x3a35f16664688a5b:0xf7ddbb831382e27b!8m2!3d16.5069905!4d80.6153581!16s%2Fg%2F11hdjzzg1w?entry=tts&g_ep=EgoyMDI2MDIwNC4wIPu8ASoASAFQAw%3D%3D&skid=ddb4bfa4-69ab-464d-af82-d1c84200f531" 
-                                    target="_blank" 
-                                    rel="noopener noreferrer" 
-                                    className="flex items-center gap-3 group transition-colors hover:text-riverside-teal text-left"
-                                >
-                                    <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-riverside-teal group-hover:bg-riverside-teal group-hover:text-white transition-all shrink-0">
-                                        <MapPin size={14} />
+            {(!user || user.role !== 'employee') && !isAdmin ? (
+                <footer className={`bg-white border-t border-gray-100 pt-16 pb-16 md:pb-24 px-6 mt-auto transition-all duration-300 ${isAdmin ? 'md:ml-64' : ''}`}>
+                    <div className="container mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+                        <div className="col-span-2">
+                            <Link to="/" className="inline-block mb-8 group">
+                                <Logo className="scale-90 origin-left transition-transform group-hover:scale-95" />
+                            </Link>
+                            <p className="text-gray-500 max-w-sm leading-relaxed text-sm font-medium">
+                                Eat, Enjoy and Entertain - Vijayawada's premier open-air family hub on the banks of River Krishna . Experience the ultimate outdoor experience.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 className="font-bold mb-8 uppercase text-sunset-orange text-[10px] tracking-[0.2em]">Connect</h3>
+                            <ul className="space-y-5 font-bold text-sm text-charcoal-grey">
+                                <li className="flex items-center gap-3 group cursor-default transition-colors hover:text-sunset-orange">
+                                    <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-sunset-orange group-hover:bg-sunset-orange group-hover:text-white transition-all">
+                                        <Phone size={14} />
                                     </div>
-                                    <span>
-                                        ETHREE FOOD COURT, <br />
-                                        Padmavathi Ghat, <br />
-                                        Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA, <br />
-                                        Andhra Pradesh - 520013
-                                    </span>
-                                </a>
-                            </li>
-                        </ul>
+                                    +91 70369 23456
+                                </li>
+                                <li>
+                                    <a 
+                                        href="https://www.google.com/maps/place/Ethree/@16.5069905,80.6153581,17z/data=!3m1!4b1!4m6!3m5!1s0x3a35f16664688a5b:0xf7ddbb831382e27b!8m2!3d16.5069905!4d80.6153581!16s%2Fg%2F11hdjzzg1w?entry=tts&g_ep=EgoyMDI2MDIwNC4wIPu8ASoASAFQAw%3D%3D&skid=ddb4bfa4-69ab-464d-af82-d1c84200f531" 
+                                        target="_blank" 
+                                        rel="noopener noreferrer" 
+                                        className="flex items-center gap-3 group transition-colors hover:text-riverside-teal text-left"
+                                    >
+                                        <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-riverside-teal group-hover:bg-riverside-teal group-hover:text-white transition-all shrink-0">
+                                            <MapPin size={14} />
+                                        </div>
+                                        <span>
+                                            ETHREE FOOD COURT, <br />
+                                            Padmavathi Ghat, <br />
+                                            Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA, <br />
+                                            Andhra Pradesh - 520013
+                                        </span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 className="font-bold mb-8 uppercase text-riverside-teal text-[10px] tracking-[0.2em]">Follow</h3>
+                            <div className="flex gap-4">
+                                {[
+                                    { Icon: Facebook, link: 'https://www.facebook.com/ethree.in', color: 'hover:text-white hover:bg-[#1877F2] hover:border-transparent' },
+                                    { Icon: Instagram, link: 'https://www.instagram.com/ethree_e3', color: 'hover:text-white hover:bg-gradient-to-tr from-[#FFB700] via-[#FF0069] to-[#7638FF] hover:border-transparent' },
+                                    { Icon: Youtube, link: 'https://www.youtube.com/@Ethreevja', color: 'hover:text-white hover:bg-[#FF0000] hover:border-transparent' }
+                                ].map(({ Icon, link, color }, i) => (
+                                    <a
+                                        key={i}
+                                        href={link}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={`w-11 h-11 border border-gray-200 rounded-xl flex items-center justify-center text-gray-400 transition-all duration-300 cursor-pointer transform hover:scale-110 hover:-rotate-6 bg-white hover:shadow-lg ${color}`}
+                                    >
+                                        <Icon size={20} />
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <h3 className="font-bold mb-8 uppercase text-riverside-teal text-[10px] tracking-[0.2em]">Follow</h3>
-                        <div className="flex gap-4">
-                            {[
-                                { Icon: Facebook, link: 'https://www.facebook.com/ethree.in', color: 'hover:text-white hover:bg-[#1877F2] hover:border-transparent' },
-                                { Icon: Instagram, link: 'https://www.instagram.com/ethree_e3', color: 'hover:text-white hover:bg-gradient-to-tr from-[#FFB700] via-[#FF0069] to-[#7638FF] hover:border-transparent' },
-                                { Icon: Youtube, link: 'https://www.youtube.com/@Ethreevja', color: 'hover:text-white hover:bg-[#FF0000] hover:border-transparent' }
-                            ].map(({ Icon, link, color }, i) => (
-                                <a
-                                    key={i}
-                                    href={link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={`w-11 h-11 border border-gray-200 rounded-xl flex items-center justify-center text-gray-400 transition-all duration-300 cursor-pointer transform hover:scale-110 hover:-rotate-6 bg-white hover:shadow-lg ${color}`}
+
+                    {/* Copyright Bar */}
+                    <div className="container mx-auto mt-16 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-8">
+                        <div className="flex flex-col gap-2 items-center sm:items-start text-center sm:text-left">
+                            <p className="text-gray-400 text-[11px] font-medium">
+                                © {new Date().getFullYear()} <span className="font-black text-charcoal-grey">Ethree Food Court</span> Powered by Jaan Entertainment Pvt Ltd
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2">
+                                <span
+                                    className="relative flex items-center gap-2 px-3 py-1 bg-gray-50 border border-gray-100 rounded-full hover:bg-white hover:border-sunset-orange/30 group transition-all duration-300"
+                                    onMouseEnter={() => setShowDevContact(true)}
+                                    onMouseLeave={() => setShowDevContact(false)}
                                 >
-                                    <Icon size={20} />
-                                </a>
-                            ))}
+                                    <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest text-nowrap">Developed by</span>
+                                    <span className="text-[11px] font-black text-gray-600 group-hover:text-sunset-orange transition-colors cursor-default text-nowrap">Stackvil Technologies Pvt Ltd</span>
+
+                                    <AnimatePresence>
+                                        {showDevContact && (
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                                className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 min-w-[220px] z-[100]"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <div className="flex flex-col gap-3">
+                                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 text-center">Contact Developer</p>
+                                                    <a
+                                                        href="https://wa.me/918919079058"
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        className="flex items-center gap-3 p-3 rounded-xl bg-green-50 text-green-600 hover:bg-green-600 hover:text-white transition-all duration-300 group/link text-left"
+                                                    >
+                                                        <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center group-hover/link:bg-white/20 transition-colors">
+                                                            <Phone size={16} />
+                                                        </div>
+                                                        <div className="flex flex-col">
+                                                            <span className="text-xs font-bold leading-tight">WhatsApp</span>
+                                                            <span className="text-[10px] opacity-70">89190 79058</span>
+                                                        </div>
+                                                    </a>
+                                                    <a
+                                                        href="https://www.stackvil.com/"
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        className="flex items-center gap-3 p-3 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all duration-300 group/link text-left"
+                                                    >
+                                                        <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center group-hover/link:bg-white/20 transition-colors">
+                                                            <Globe size={16} />
+                                                        </div>
+                                                        <div className="flex flex-col">
+                                                            <span className="text-xs font-bold leading-tight">Website</span>
+                                                            <span className="text-[10px] opacity-70">stackvil.com</span>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                                {/* Arrow */}
+                                                <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-8 border-transparent border-t-white" />
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                </span>
+                            </div>
+                            <p className="text-gray-400 text-[10px] font-medium italic opacity-80 mt-4">
+                                * All bookings and purchases are final. We maintain a strict no-refund and no-return policy once a service has been booked or food has been served.
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-6 text-[10px] font-black uppercase tracking-widest text-gray-400">
+                            <button onClick={() => setLegalDoc('privacy')} className="hover:text-sunset-orange transition-colors">Privacy</button>
+                            <button onClick={() => setLegalDoc('terms')} className="hover:text-sunset-orange transition-colors text-nowrap">Terms & Conditions</button>
+                            <button onClick={() => setLegalDoc('about')} className="hover:text-sunset-orange transition-colors">About</button>
                         </div>
                     </div>
+                </footer>
+            ) : null}
+            {(!user || user.role !== 'employee') && !isAdmin ? <Cart /> : null}
+            {(!user || user.role !== 'employee') && !isAdmin ? (
+                <div className="hidden md:block">
+                    <FooterInfoBar isAdmin={isAdmin} />
                 </div>
-
-                {/* Copyright Bar */}
-                <div className="container mx-auto mt-16 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-8">
-                    <div className="flex flex-col gap-2 items-center sm:items-start text-center sm:text-left">
-                        <p className="text-gray-400 text-[11px] font-medium">
-                            © {new Date().getFullYear()} <span className="font-black text-charcoal-grey">Ethree Food Court</span> Powered by Jaan Entertainment Pvt Ltd
-                        </p>
-
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2">
-                            <span
-                                className="relative flex items-center gap-2 px-3 py-1 bg-gray-50 border border-gray-100 rounded-full hover:bg-white hover:border-sunset-orange/30 group transition-all duration-300"
-                                onMouseEnter={() => setShowDevContact(true)}
-                                onMouseLeave={() => setShowDevContact(false)}
-                            >
-                                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest text-nowrap">Developed by</span>
-                                <span className="text-[11px] font-black text-gray-600 group-hover:text-sunset-orange transition-colors cursor-default text-nowrap">Stackvil Technologies Pvt Ltd</span>
-
-                                <AnimatePresence>
-                                    {showDevContact && (
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                                            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                            className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 min-w-[220px] z-[100]"
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            <div className="flex flex-col gap-3">
-                                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1 text-center">Contact Developer</p>
-                                                <a
-                                                    href="https://wa.me/918919079058"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    className="flex items-center gap-3 p-3 rounded-xl bg-green-50 text-green-600 hover:bg-green-600 hover:text-white transition-all duration-300 group/link text-left"
-                                                >
-                                                    <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center group-hover/link:bg-white/20 transition-colors">
-                                                        <Phone size={16} />
-                                                    </div>
-                                                    <div className="flex flex-col">
-                                                        <span className="text-xs font-bold leading-tight">WhatsApp</span>
-                                                        <span className="text-[10px] opacity-70">89190 79058</span>
-                                                    </div>
-                                                </a>
-                                                <a
-                                                    href="https://www.stackvil.com/"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    className="flex items-center gap-3 p-3 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all duration-300 group/link text-left"
-                                                >
-                                                    <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center group-hover/link:bg-white/20 transition-colors">
-                                                        <Globe size={16} />
-                                                    </div>
-                                                    <div className="flex flex-col">
-                                                        <span className="text-xs font-bold leading-tight">Website</span>
-                                                        <span className="text-[10px] opacity-70">stackvil.com</span>
-                                                    </div>
-                                                </a>
-                                            </div>
-                                            {/* Arrow */}
-                                            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-8 border-transparent border-t-white" />
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-                            </span>
-                        </div>
-                        <p className="text-gray-400 text-[10px] font-medium italic opacity-80 mt-4">
-                            * All bookings and purchases are final. We maintain a strict no-refund and no-return policy once a service has been booked or food has been served.
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-6 text-[10px] font-black uppercase tracking-widest text-gray-400">
-                        <button onClick={() => setLegalDoc('privacy')} className="hover:text-sunset-orange transition-colors">Privacy</button>
-                        <button onClick={() => setLegalDoc('terms')} className="hover:text-sunset-orange transition-colors text-nowrap">Terms & Conditions</button>
-                        <button onClick={() => setLegalDoc('about')} className="hover:text-sunset-orange transition-colors">About</button>
-                    </div>
-                </div>
-            </footer >
-            <Cart />
-            <div className="hidden md:block">
-                <FooterInfoBar isAdmin={isAdmin} />
-            </div>
+            ) : null}
             {legalDoc && <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />}
-        </div >
+        </div>
     );
 };
 

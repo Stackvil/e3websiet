@@ -37,6 +37,7 @@ const AdminDashboard = () => {
 
 
     const [sponsors, setSponsors] = useState([]);
+    const [employees, setEmployees] = useState([]);
     const [showModal, setShowModal] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
     const [formData, setFormData] = useState({ name: '', category: 'dine', price: '', description: '', image: '', menuImages: [], status: 'open' });
@@ -67,7 +68,19 @@ const AdminDashboard = () => {
     // Add cuisine to initial state if editing doesn't provide it
     const defaultForm = { name: '', category: 'dine', price: '', description: '', image: '', images: [], menuImages: [], status: 'open', cuisine: '', ageGroup: 'Adults', stall: '', isCombo: false, rideCount: '', contactNumber: '' };
     const navigate = useNavigate();
-    // setUser is already destructured above
+    
+    // Protection: Redirect if user is not an admin
+    useEffect(() => {
+        if (user && user.role !== 'admin') {
+            navigate(user.role === 'employee' ? '/scanner' : '/');
+        } else if (!user) {
+            // Wait a tiny bit for session restoration if necessary, but usually Zustand handles it
+            const localUser = localStorage.getItem('user');
+            if (!localUser) {
+                navigate('/login');
+            }
+        }
+    }, [user, navigate]);
 
     // Clear search on tab change
     useEffect(() => {
@@ -76,149 +89,109 @@ const AdminDashboard = () => {
 
 
     const fetchData = async () => {
-        const token = localStorage.getItem('token');
-        if (!token) {
-            console.error("No authentication token found. Please login again.");
-            navigate('/login');
-            return;
-        }
-
         setIsLoading(true);
         setFetchError(null);
+        const token = localStorage.getItem('token');
         const headers = { 'x-auth-token': token };
+        
         try {
-            console.log("Fetching admin data with token...");
+            console.log("Fetching admin data...");
 
-            // 1. Fetch Products from E3 endpoints
+            // 1. Fetch Products
             try {
-                // If we have cached data, ensure it is set (though useState init handles this on mount)
-                if (products.length === 0 && (rideItems?.length > 0 || dineItems?.length > 0)) {
-                    setProducts([...(rideItems || []), ...(dineItems || [])]);
-                }
-
                 const [e3RidesRes, e3DineRes] = await Promise.all([
                     fetch(`${API_URL}/e3/rides?all=true`),
                     fetch(`${API_URL}/e3/dine?all=true`)
                 ]);
 
-                const allProductsMap = new Map();
-
                 if (e3RidesRes.ok) {
-                    const e3Rides = await e3RidesRes.json();
-
-                    // Handle case where backend wraps paginated array in { data: [...] }
-                    const ridesData = Array.isArray(e3Rides) ? e3Rides : (e3Rides.data || e3Rides.rides || []);
-
-                    if (Array.isArray(ridesData)) {
-                        const taggedRides = ridesData.map(r => ({
-                            ...r,
-                            category: r.category || 'play'
-                        }));
-                        setRideItems(taggedRides); // Update global cache
-                        taggedRides.forEach(p => allProductsMap.set(`play_${p._id || p.id || Math.random().toString()}`, p));
-                    }
+                    const data = await e3RidesRes.json();
+                    const rides = Array.isArray(data) ? data : (data.rides || data.data || []);
+                    setRideItems(rides);
+                    // Update products locally too if needed
+                    setProducts(prev => {
+                        const otherCat = prev.filter(p => p.category !== 'play');
+                        return [...rides.map(r => ({...r, category: 'play'})), ...otherCat];
+                    });
                 }
 
                 if (e3DineRes.ok) {
-                    const e3Dine = await e3DineRes.json();
-                    console.log("Fetched E3 Dine items:", e3Dine);
-                    if (Array.isArray(e3Dine)) {
-                        const taggedDine = e3Dine.map(d => ({
-                            ...d,
-                            category: d.category || 'dine'
-                        }));
-                        setDineItems(taggedDine); // Update global cache
-                        taggedDine.forEach(p => allProductsMap.set(`dine_${p._id || p.id || Math.random().toString()}`, p));
-                    }
+                    const data = await e3DineRes.json();
+                    const dine = Array.isArray(data) ? data : (data.dine || data.data || []);
+                    setDineItems(dine);
+                    setProducts(prev => {
+                        const otherCat = prev.filter(p => p.category !== 'dine');
+                        return [...dine.map(d => ({...d, category: 'dine'})), ...otherCat];
+                    });
                 }
+            } catch (err) { console.error("Products fetch error:", err); }
 
-                // Update local view with deduplicated fresh data
-                const uniqueProducts = Array.from(allProductsMap.values());
-                if (uniqueProducts.length > 0) {
-                    setProducts(uniqueProducts);
-                    console.log("Total Unique Fetched Products (Rides + Dine):", uniqueProducts.length);
-                }
-            } catch (productsErr) {
-                console.error("E3 Products fetch failed", productsErr);
-                // Do NOT clear products on error, keep cached version
-            }
-
-
-            // 2. Fetch Bookings (Safely)
+            // 2. Bookings
             try {
                 const bookingsRes = await fetch(`${API_URL}/bookings`, { headers });
-                if (bookingsRes.ok) {
-                    const bookingsData = await bookingsRes.json();
-                    console.log("Bookings data:", bookingsData);
-                    if (Array.isArray(bookingsData)) setBookings(bookingsData);
-                } else {
-                    console.error("Bookings fetch failed with status:", bookingsRes.status);
-                    // If 404/500, we might get JSON error, treat as empty
-                    setBookings([]);
-                }
-            } catch (bookingErr) {
-                console.error("Bookings network error:", bookingErr);
-                setBookings([]);
-            }
+                if (bookingsRes.ok) setBookings(await bookingsRes.json());
+            } catch (err) { console.error("Bookings fetch error:", err); }
 
-            // 3. Fetch Transactions
-            const transactionsRes = await fetch(`${API_URL}/orders/all`, { headers });
-            if (transactionsRes.ok) {
-                const transactionsData = await transactionsRes.json();
-                setTransactions(transactionsData);
-            }
+            // 3. Transactions
+            try {
+                const transactionsRes = await fetch(`${API_URL}/orders/all`, { headers });
+                if (transactionsRes.ok) setTransactions(await transactionsRes.json());
+            } catch (err) { console.error("Transactions fetch error:", err); }
 
-            // 3b. Fetch Daily Sales
+            // 4. Daily Sales
             try {
                 setIsLoadingDaily(true);
                 const dailyRes = await fetch(`${API_URL}/orders/daily`, { headers });
-                if (dailyRes.ok) {
-                    const dailyData = await dailyRes.json();
-                    setDailySales(dailyData);
+                if (dailyRes.ok) setDailySales(await dailyRes.json());
+            } catch (err) { console.error("Daily Sales fetch error:", err); } finally { setIsLoadingDaily(false); }
+
+            // 5. Sponsors
+            try {
+                const sponsorsRes = await fetch(`${API_URL}/sponsors`);
+                if (sponsorsRes.ok) setSponsors(await sponsorsRes.json());
+            } catch (err) { console.error("Sponsors fetch error:", err); }
+
+            // 6. Employees (with fallback)
+            try {
+                const employeesRes = await fetch(`${API_URL}/employees/e3`, { headers });
+                if (employeesRes.ok) {
+                    const data = await employeesRes.json();
+                    setEmployees(Array.isArray(data) ? data : (data.employees || data.data || []));
+                } else {
+                    const fallbackRes = await fetch(`${API_URL}/employees/E3`, { headers });
+                    if (fallbackRes.ok) {
+                        const data = await fallbackRes.json();
+                        setEmployees(Array.isArray(data) ? data : (data.employees || data.data || []));
+                    }
                 }
-            } catch (dailyErr) {
-                console.error('Daily sales fetch error:', dailyErr);
-            } finally {
-                setIsLoadingDaily(false);
-            }
+            } catch (err) { console.error("Employees fetch error:", err); }
 
-            // 4. Fetch Sponsors
-            const sponsorsRes = await fetch(`${API_URL}/sponsors`);
-            if (sponsorsRes.ok) {
-                const sponsorsData = await sponsorsRes.json();
-                setSponsors(sponsorsData);
-            }
-
-            // 5. Fetch E3 Platform Analytics
+            // 7. Analytics
             try {
                 const statsRes = await fetch(`${API_URL}/analytics/e3/stats`, { headers });
-                if (statsRes.ok) {
-                    const statsData = await statsRes.json();
-                    setPlatformStats(statsData);
-                }
-            } catch (statsErr) {
-                console.error("E3 Analytics fetch error:", statsErr);
-            }
+                if (statsRes.ok) setPlatformStats(await statsRes.json());
+            } catch (err) { console.error("Stats fetch error:", err); }
 
-            // 6. Fetch Dashboard Stats
+            // 8. Dashboard
             try {
-                const dashStatsRes = await fetch('https://e3-e4-backend.ethree.in/api/analytics/e3/dashboard', { headers });
-                if (dashStatsRes.ok) {
-                    const dashStatsData = await dashStatsRes.json();
-                    setDashboardStats(dashStatsData);
-                    console.log("Dashboard Stats Fetch Success:", dashStatsData);
-                }
-            } catch (dashStatsErr) {
-                console.error("Dashboard Stats fetch error:", dashStatsErr);
-            }
+                const dashRes = await fetch(`${API_URL}/analytics/e3/dashboard`, { headers });
+                if (dashRes.ok) setDashboardStats(await dashRes.json());
+            } catch (err) { console.error("Dashboard Stats error:", err); }
 
-        } catch (err) {
-            console.error('Global Fetch error:', err);
-            setFetchError('Failed to connect to the server. Please check your internet or try again later.');
+        } catch (globalErr) {
+            console.error("Global Fetch Error:", globalErr);
+            setFetchError("Failed to sync some dashboard data.");
         } finally {
             setIsLoading(false);
         }
     };
+
+    // Re-fetch on tab change for high-importance sections
+    useEffect(() => {
+        if (activeTab === 'employees' || activeTab === 'bookings' || activeTab === 'dome') {
+            fetchData();
+        }
+    }, [activeTab]);
 
     // ── Analytics & PDF Logic (Moved to top-level to avoid hook violations) ──
     const { filteredTransactions, totalAmount, platformWebPct, platformMobilePct } = useMemo(() => {
@@ -232,7 +205,7 @@ const AdminDashboard = () => {
 
             const hasEvent = tx.items && tx.items.some(i => {
                 const n = (i.name || '').toLowerCase();
-                return i.stall === 'Events' || (i.id && i.id.toString().startsWith('event-')) || n.includes('booking') || n.includes('celebration') || n.includes('event');
+                return i.stall === 'Events' || i.stall === 'EventSpace' || i.stall === 'PartySpace' || i.stall === 'Zone' || (i.id && i.id.toString().startsWith('event-')) || (i.id && i.id.toString().startsWith('pz-')) || (i.id && i.id.toString().startsWith('booking-')) || n.includes('booking') || n.includes('celebration') || n.includes('event');
             });
             const hasRide = tx.items && tx.items.some(i => (i.type === 'ride' || (i.id && i.id.toString().startsWith('ride-')) || (i.id && i.id.toString().startsWith('play-'))));
 
@@ -338,6 +311,16 @@ const AdminDashboard = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         navigate('/');
+    };
+
+    const handleEditEmployee = (emp) => {
+        setEditingItem(emp);
+        setFormData({
+            name: emp.name,
+            contactNumber: emp.mobile || emp.mobilenumber || emp.number || emp.phoneNumber || emp.phone || emp.contact || emp.contactNumber || emp.mobileNumber || emp.mobile_number || emp.user?.mobile || emp.user?.phone || '',
+            category: 'employee'
+        });
+        setShowModal(true);
     };
 
     const handleEditItem = (item) => {
@@ -668,6 +651,68 @@ const AdminDashboard = () => {
         }
     };
 
+    const handleSaveEmployee = async (e) => {
+        e.preventDefault();
+        const token = localStorage.getItem('token');
+        const isEditing = !!editingItem;
+        const endpoint = isEditing 
+            ? `${API_URL}/employees/E3/${editingItem._id || editingItem.id}` 
+            : `${API_URL}/employees/E3`;
+
+        try {
+            const res = await fetch(endpoint, {
+                method: isEditing ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+                body: JSON.stringify({
+                    name: formData.name,
+                    mobile: formData.contactNumber,
+                    role: 'employee'
+                })
+            });
+
+            if (res.ok) {
+                const savedEmp = await res.json();
+                if (isEditing) {
+                    setEmployees(employees.map(e => {
+                        if ((e._id || e.id) === (savedEmp._id || savedEmp.id)) {
+                            // Merge saved data with existing to avoid losing fields if server returns partial object
+                            return { ...e, ...savedEmp };
+                        }
+                        return e;
+                    }));
+                } else {
+                    setEmployees([...employees, savedEmp]);
+                }
+                setShowModal(false);
+            } else {
+                const errData = await res.json();
+                alert(errData.message || `Failed to ${isEditing ? 'update' : 'add'} employee`);
+            }
+        } catch (err) {
+            console.error(err);
+            alert(`Error ${isEditing ? 'updating' : 'adding'} employee. Please try again.`);
+        }
+    };
+
+    const handleDeleteEmployee = async (id) => {
+        if (!window.confirm('Are you sure you want to remove this employee?')) return;
+        const token = localStorage.getItem('token');
+        try {
+            const res = await fetch(`${API_URL}/employees/E3/${id}`, {
+                method: 'DELETE',
+                headers: { 'x-auth-token': token }
+            });
+            if (res.ok) {
+                setEmployees(employees.filter(e => (e._id || e.id) !== id));
+            } else {
+                const errData = await res.json();
+                alert(errData.message || 'Failed to delete employee');
+            }
+        } catch (err) {
+            alert('Error deleting employee');
+        }
+    };
+
     const handleDeleteBooking = async (id) => {
         if (!window.confirm('Are you sure you want to delete this booking? This action cannot be undone.')) return;
 
@@ -697,6 +742,7 @@ const AdminDashboard = () => {
         { id: 'dine', label: 'Dine', Icon: Utensils },
         { id: 'bookings', label: 'Event Bookings', Icon: Calendar },
         { id: 'dome', label: 'Dome Booking', Icon: Ticket },
+        { id: 'employees', label: 'Employees', Icon: Users },
     ];
 
     const getVisibleProducts = () => {
@@ -1674,14 +1720,96 @@ const AdminDashboard = () => {
                         </div>
                     )}
 
-                    {/* Inventory/Sponsor Modal */}
+                    {/* Employees Section */}
+                    {activeTab === 'employees' && (
+                        <div>
+                            <div className="mb-6 flex justify-end">
+                                <button
+                                    onClick={() => {
+                                        setEditingItem(null);
+                                        setFormData({ name: '', contactNumber: '', category: 'employee' });
+                                        setShowModal(true);
+                                    }}
+                                    className="bg-riverside-teal text-white px-4 py-2 rounded-lg font-bold hover:bg-opacity-90 transition-colors flex items-center"
+                                >
+                                    <User className="w-5 h-5 mr-2" />
+                                    Add New Employee
+                                </button>
+                            </div>
+                            
+                            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                                <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                                    <h2 className="text-lg font-bold font-heading text-charcoal-grey">Authorized Employees List</h2>
+                                    <span className="text-xs font-bold text-gray-500 bg-gray-200 px-2 py-1 rounded-full">{employees.length} Employees</span>
+                                </div>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left">
+                                        <thead className="bg-gray-50 border-b border-gray-100">
+                                            <tr>
+                                                <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Name</th>
+                                                <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Mobile Number</th>
+                                                <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider">Role</th>
+                                                <th className="px-6 py-4 font-bold text-gray-500 text-xs uppercase tracking-wider text-right">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-50">
+                                            {employees.length > 0 ? employees.map((emp) => (
+                                                <tr key={emp._id} className="hover:bg-gray-50 transition-colors">
+                                                    <td className="px-6 py-4 font-bold text-charcoal-grey text-sm flex items-center gap-3">
+                                                        <div className="w-8 h-8 rounded-full bg-riverside-teal/10 flex items-center justify-center font-bold text-riverside-teal uppercase">
+                                                            {emp.name ? emp.name.charAt(0) : 'E'}
+                                                        </div>
+                                                        {emp.name || 'Unnamed Employee'}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm text-gray-600 font-medium">
+                                                        +91 {emp.mobile || emp.mobilenumber || emp.number || emp.phoneNumber || emp.phone || emp.contact || emp.contactNumber || emp.mobileNumber || emp.mobile_number || emp.user?.mobile || emp.user?.phone || ''}
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <span className="px-2 py-1 rounded-md text-[10px] font-bold uppercase border bg-blue-50 text-blue-600 border-blue-200">
+                                                            {emp.role || 'Scanner'}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right flex justify-end gap-2">
+                                                        <button
+                                                            onClick={() => handleEditEmployee(emp)}
+                                                            className="text-riverside-teal hover:text-teal-700 bg-riverside-teal/5 p-2 rounded-lg transition-colors border border-riverside-teal/10"
+                                                            title="Edit Employee"
+                                                        >
+                                                            <User size={16} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleDeleteEmployee(emp._id || emp.id)}
+                                                            className="text-red-500 hover:text-red-700 bg-red-50 p-2 rounded-lg transition-colors border border-red-100"
+                                                            title="Remove Employee"
+                                                        >
+                                                            <Trash2 size={16} />
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            )) : (
+                                                <tr>
+                                                    <td colSpan="4" className="px-6 py-8 text-center text-gray-400 font-bold text-sm bg-gray-50/50">
+                                                        No employees found. Add one to get started.
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Inventory/Sponsor/Employee Modal */}
                     {showModal && (
                         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                             <div className="bg-white rounded-xl p-8 max-w-md w-full">
-                                <h3 className="text-xl font-bold mb-6">{editingItem ? 'Edit Item' : (formData.isCombo ? 'Add New Combo' : 'Add New Item')}</h3>
-                                <form onSubmit={activeTab === 'sponsors' ? handleSaveSponsor : handleSaveItem} className="space-y-4">
+                                <h3 className="text-xl font-bold mb-6">
+                                    {formData.category === 'employee' ? 'Add New Employee' : (editingItem ? 'Edit Item' : (formData.isCombo ? 'Add New Combo' : 'Add New Item'))}
+                                </h3>
+                                <form onSubmit={formData.category === 'employee' ? handleSaveEmployee : (activeTab === 'sponsors' ? handleSaveSponsor : handleSaveItem)} className="space-y-4">
                                     <input
-                                        placeholder={activeTab === 'sponsors' ? "Sponsor Name" : (formData.isCombo ? "Combo Name (e.g. Super Saver)" : (formData.category === 'dine' ? "Stall Name" : "Item Name"))}
+                                        placeholder={formData.category === 'employee' ? "Employee Name" : (activeTab === 'sponsors' ? "Sponsor Name" : (formData.isCombo ? "Combo Name (e.g. Super Saver)" : (formData.category === 'dine' ? "Stall Name" : "Item Name")))}
                                         className="w-full border p-2 rounded"
                                         value={formData.name}
                                         onChange={e => setFormData({ ...formData, name: e.target.value })}
@@ -1720,23 +1848,24 @@ const AdminDashboard = () => {
                                         </>
                                     ) : (
                                         <>
-                                            {!formData.isCombo && (
+                                            {!formData.isCombo && formData.category !== 'employee' && (
                                                 <select className="w-full border p-2 rounded" value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })}>
                                                     <option value="dine">Dine (Food)</option>
                                                     <option value="play">Play (Rides)</option>
                                                     <option value="events">Event</option>
                                                 </select>
                                             )}
-                                            {formData.category === 'dine' && (
+                                            {(formData.category === 'dine' || formData.category === 'employee') && (
                                                 <input
                                                     type="text"
-                                                    placeholder="Contact Number"
+                                                    placeholder={formData.category === 'employee' ? "Mobile Number (10 digits)" : "Contact Number"}
                                                     className="w-full border p-2 rounded"
                                                     value={formData.contactNumber || ''}
-                                                    onChange={e => setFormData({ ...formData, contactNumber: e.target.value })}
+                                                    onChange={e => setFormData({ ...formData, contactNumber: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                                                    required={formData.category === 'employee'}
                                                 />
                                             )}
-                                            {formData.category !== 'dine' && (
+                                            {formData.category !== 'dine' && formData.category !== 'employee' && (
                                                 <input
                                                     type="number"
                                                     placeholder="Price (₹)"
@@ -1757,7 +1886,7 @@ const AdminDashboard = () => {
                                                     <option value="Adults">Adults</option>
                                                 </select>
                                             )}
-                                            {formData.category !== 'dine' && (
+                                            {formData.category !== 'dine' && formData.category !== 'employee' && (
                                                 <textarea
                                                     placeholder="Description"
                                                     className="w-full border p-2 rounded"
@@ -1766,32 +1895,34 @@ const AdminDashboard = () => {
                                                 />
                                             )}
 
-                                            <div className="flex flex-col gap-2">
-                                                <input placeholder="Image URL (Main Cover)" className="w-full border p-2 rounded" value={formData.image} onChange={e => setFormData({ ...formData, image: e.target.value })} />
-                                                {/* Image Upload Logic Placeholder - Kept simple for now for stability */}
-                                                <div className="flex items-center gap-2">
-                                                    <label className="flex-1 cursor-pointer bg-gray-50 border border-dashed border-gray-300 rounded p-2 text-center text-sm text-gray-500 hover:bg-gray-100 transition-colors">
-                                                        <span>Upload Main Cover (Auto-compressed)</span>
-                                                        <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                                                            const file = e.target.files[0];
-                                                            if (file) {
-                                                                try {
-                                                                    const compressed = await compressImage(file, 800, 0.7);
-                                                                    setFormData({ ...formData, image: compressed });
-                                                                } catch (err) {
-                                                                    console.error("Image compression failed:", err);
-                                                                    alert("Failed to process image. Please try another.");
+                                            {formData.category !== 'employee' && (
+                                                <div className="flex flex-col gap-2">
+                                                    <input placeholder="Image URL (Main Cover)" className="w-full border p-2 rounded" value={formData.image} onChange={e => setFormData({ ...formData, image: e.target.value })} />
+                                                    {/* Image Upload Logic Placeholder - Kept simple for now for stability */}
+                                                    <div className="flex items-center gap-2">
+                                                        <label className="flex-1 cursor-pointer bg-gray-50 border border-dashed border-gray-300 rounded p-2 text-center text-sm text-gray-500 hover:bg-gray-100 transition-colors">
+                                                            <span>Upload Main Cover (Auto-compressed)</span>
+                                                            <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                                const file = e.target.files[0];
+                                                                if (file) {
+                                                                    try {
+                                                                        const compressed = await compressImage(file, 800, 0.7);
+                                                                        setFormData({ ...formData, image: compressed });
+                                                                    } catch (err) {
+                                                                        console.error("Image compression failed:", err);
+                                                                        alert("Failed to process image. Please try another.");
+                                                                    }
                                                                 }
-                                                            }
-                                                        }} />
-                                                    </label>
-                                                    {formData.image && formData.image.startsWith('data:') && (
-                                                        <div className="w-10 h-10 rounded overflow-hidden border">
-                                                            <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
-                                                        </div>
-                                                    )}
+                                                            }} />
+                                                        </label>
+                                                        {formData.image && formData.image.startsWith('data:') && (
+                                                            <div className="w-10 h-10 rounded overflow-hidden border">
+                                                                <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            )}
 
                                             {/* Combo Multiple Images Upload */}
                                             {formData.isCombo && (

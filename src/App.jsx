@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
 import Dine from './pages/Dine';
@@ -13,72 +13,79 @@ import YourTickets from './pages/YourTickets';
 import Success from './pages/Success';
 import Failed from './pages/Failed';
 import Profile from './pages/Profile';
+import Scanner from './pages/Scanner';
 import ConsentBanner from './components/ConsentBanner';
 import { API_URL } from './config/api';
 import useStore from './store/useStore';
+
+// Protected Route Component for Employees
+const EmployeeRoute = ({ children }) => {
+    const { user } = useStore();
+    const location = useLocation();
+
+    if (user && user.role === 'employee' && location.pathname !== '/scanner') {
+        return <Navigate to="/scanner" replace />;
+    }
+    return children;
+};
 
 function App() {
     const { setUser } = useStore();
 
     useEffect(() => {
-        const restoreSession = async () => {
-            const localUser = localStorage.getItem('user');
-            if (localUser) {
+        const refreshTokenSession = async () => {
+            const refreshToken = localStorage.getItem('refreshToken');
+            const token = localStorage.getItem('token');
+            
+            // If we have a refresh token but no active token, try to get one immediately
+            if (refreshToken && !token) {
                 try {
-                    setUser(JSON.parse(localUser));
-                } catch (e) {
-                    console.error("Error parsing user data", e);
-                    localStorage.removeItem('user');
-                }
-            }
+                    const res = await fetch(`${API_URL}/auth/refresh-token`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ refreshToken }),
+                        credentials: 'include'
+                    });
 
-            try {
-                // Attempt to refresh token using refreshToken from localStorage
-                const refreshToken = localStorage.getItem('refreshToken');
-                if (!refreshToken) return; // Guard against null refresh token
-
-                const res = await fetch(`${API_URL}/auth/refresh-token`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ refreshToken }),
-                    credentials: 'include'
-                });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.token) {
-                        localStorage.setItem('token', data.token);
-                        if (data.refreshToken) {
-                            localStorage.setItem('refreshToken', data.refreshToken);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.token) {
+                            localStorage.setItem('token', data.token);
+                            if (data.refreshToken) {
+                                localStorage.setItem('refreshToken', data.refreshToken);
+                            }
                         }
                     }
+                } catch (err) {
+                    console.error("Session refresh failed", err);
                 }
-            } catch (err) {
-                // Silent fail for session restore
             }
         };
 
-        restoreSession();
-    }, [setUser]);
+        refreshTokenSession();
+    }, []);
 
     return (
         <Router>
-            <Layout>
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/dine" element={<Dine />} />
-                    <Route path="/play" element={<Play />} />
-                    <Route path="/events" element={<Events />} />
-                    <Route path="/dome-booking" element={<DomeBooking />} />
-                    <Route path="/contact" element={<Contact />} />
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/admin" element={<AdminDashboard />} />
-                    <Route path="/tickets" element={<YourTickets />} />
-                    <Route path="/success" element={<Success />} />
-                    <Route path="/failed" element={<Failed />} />
-                    <Route path="/profile" element={<Profile />} />
-                </Routes>
-            </Layout>
+            <EmployeeRoute>
+                <Layout>
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/dine" element={<Dine />} />
+                        <Route path="/play" element={<Play />} />
+                        <Route path="/events" element={<Events />} />
+                        <Route path="/dome-booking" element={<DomeBooking />} />
+                        <Route path="/contact" element={<Contact />} />
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/admin" element={<AdminDashboard />} />
+                        <Route path="/tickets" element={<YourTickets />} />
+                        <Route path="/success" element={<Success />} />
+                        <Route path="/failed" element={<Failed />} />
+                        <Route path="/profile" element={<Profile />} />
+                        <Route path="/scanner" element={<Scanner />} />
+                    </Routes>
+                </Layout>
+            </EmployeeRoute>
             <ConsentBanner />
         </Router>
     );
