@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../store/useStore';
@@ -11,6 +11,13 @@ const Login = ({ location = 'E3' }) => {
     const { user, setUser } = useStore();
 
     const navigate = useNavigate();
+
+    // Auto-redirect admin users away from login page to admin dashboard
+    useEffect(() => {
+        if (user && user.role === 'admin') {
+            navigate('/admin', { replace: true });
+        }
+    }, [user, navigate]);
 
     // Profile Editing State
     const [isEditing, setIsEditing] = useState(false);
@@ -133,7 +140,9 @@ const Login = ({ location = 'E3' }) => {
 
                             {user.role === 'admin' && (
                                 <button
-                                    onClick={() => navigate('/admin')}
+                                    onClick={() => {
+                                        navigate('/admin', { replace: true });
+                                    }}
                                     className="w-full bg-riverside-teal text-white mb-3 py-4 rounded-xl font-bold text-lg hover:shadow-lg transition-all flex items-center justify-center gap-2"
                                 >
                                     Go to Admin Dashboard

@@ -156,7 +156,7 @@ const Play = () => {
                                         <img src={activity.image} alt={activity.name || activity.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                                     )}
                                     <div className="absolute top-1.5 right-1.5 bg-white/90 backdrop-blur-md px-1.5 py-0.5 rounded-md font-black text-riverside-teal text-[10px] shadow-sm z-10">
-                                        {typeof activity.price === 'number' ? `₹${activity.price}` : activity.price}
+                                        ₹{activity.price}
                                     </div>
                                     {activity.status === 'closed' && (
                                         <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center z-20">
@@ -170,7 +170,7 @@ const Play = () => {
                                         <span className="text-gray-400 text-[8px] font-bold">{activity.ageGroup}</span>
                                     </div>
                                     <h3 className="text-xs font-bold mb-1 truncate group-hover:text-riverside-teal transition-colors">{activity.name || activity.title}</h3>
-                                    {activity.isCombo && (
+                                    {(activity.isCombo || activity.rideCount > 0) && (
                                         <div className="mb-2 inline-block px-2 py-0.5 bg-riverside-teal/90 border-2 border-white rounded-md shadow-md">
                                             <p className="text-[9px] text-white font-black text-center whitespace-nowrap uppercase tracking-wide">
                                                 Any {activity.rideCount} Rides

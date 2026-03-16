@@ -182,7 +182,7 @@ const FooterInfoBar = ({ isAdmin }) => {
                 {/* <Info size={14} className="text-sunset-orange" /> */}
                 {/* <span>Parking: <span className="font-bold">₹30</span></span> */}
                 {/* </div> */}
-                <a href="https://maps.app.goo.gl/hFphRTCW5GM6ttLF9" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:underline hover:text-riverside-teal transition-colors">
+                <a href="https://www.google.com/maps/place/Ethree/@16.5069905,80.6153581,17z/data=!3m1!4b1!4m6!3m5!1s0x3a35f16664688a5b:0xf7ddbb831382e27b!8m2!3d16.5069905!4d80.6153581!16s%2Fg%2F11hdjzzg1w?entry=tts&g_ep=EgoyMDI2MDIwNC4wIPu8ASoASAFQAw%3D%3D&skid=ddb4bfa4-69ab-464d-af82-d1c84200f531" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:underline hover:text-riverside-teal transition-colors">
                     <MapPin size={14} className="text-riverside-teal" />
                     <span>Location: <span className="font-bold">ETHREE FOOD COURT, Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA - 520 013, Andhra Pradesh</span></span>
                 </a>
@@ -227,11 +227,23 @@ const Layout = ({ children }) => {
                                 </div>
                                 +91 70369 23456
                             </li>
-                            <li className="flex items-center gap-3 group cursor-default transition-colors hover:text-riverside-teal">
-                                <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-riverside-teal group-hover:bg-riverside-teal group-hover:text-white transition-all">
-                                    <MapPin size={14} />
-                                </div>
-                                Padmavathi Ghat, Opp: PNBS, Vijayawada
+                            <li>
+                                <a 
+                                    href="https://www.google.com/maps/place/Ethree/@16.5069905,80.6153581,17z/data=!3m1!4b1!4m6!3m5!1s0x3a35f16664688a5b:0xf7ddbb831382e27b!8m2!3d16.5069905!4d80.6153581!16s%2Fg%2F11hdjzzg1w?entry=tts&g_ep=EgoyMDI2MDIwNC4wIPu8ASoASAFQAw%3D%3D&skid=ddb4bfa4-69ab-464d-af82-d1c84200f531" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className="flex items-center gap-3 group transition-colors hover:text-riverside-teal text-left"
+                                >
+                                    <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-riverside-teal group-hover:bg-riverside-teal group-hover:text-white transition-all shrink-0">
+                                        <MapPin size={14} />
+                                    </div>
+                                    <span>
+                                        ETHREE FOOD COURT, <br />
+                                        Padmavathi Ghat, <br />
+                                        Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA, <br />
+                                        Andhra Pradesh - 520013
+                                    </span>
+                                </a>
                             </li>
                         </ul>
                     </div>
@@ -261,10 +273,7 @@ const Layout = ({ children }) => {
                 <div className="container mx-auto mt-16 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-8">
                     <div className="flex flex-col gap-2 items-center sm:items-start text-center sm:text-left">
                         <p className="text-gray-400 text-[11px] font-medium">
-                            © {new Date().getFullYear()} <span className="font-black text-charcoal-grey">Ethree Food Court</span>.
-                        </p>
-                        <p className="text-charcoal-grey/60 font-bold text-[11px] -mt-1">
-                            Jaan Entertainment Pvt Ltd
+                            © {new Date().getFullYear()} <span className="font-black text-charcoal-grey">Ethree Food Court</span> Powered by Jaan Entertainment Pvt Ltd
                         </p>
 
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2">

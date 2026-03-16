@@ -122,7 +122,7 @@ const PrivacyContent = () => (
     <div className="space-y-4">
         <FadeIn delay={0.1}>
             <p className="text-sm text-gray-500 mb-4 leading-relaxed">
-                <span className="font-bold text-charcoal-grey uppercase tracking-wider">Ethree Food Court</span> protects any information you give when visiting the Website. Effective from May 1st, 2026.
+                <span className="font-bold text-charcoal-grey uppercase tracking-wider">Ethree Food Court</span> protects any information you give when visiting the Website. Effective from March 1st, 2026.
             </p>
         </FadeIn>
 

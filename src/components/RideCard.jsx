@@ -59,7 +59,7 @@ const RideCard = ({ ride }) => {
                         e.target.src = '/blur-background-vibrant-ferris-wheel-600nw-2588560711.webp';
                     }}
                 />
-                {ride.isCombo && (
+                {(ride.isCombo || (ride.rideCount > 0)) && (
                     <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
                         <div className="px-2 py-1 bg-sunset-orange border-2 border-white rounded-lg shadow-lg">
                             <p className="text-[9px] text-white font-black text-center whitespace-nowrap leading-tight uppercase tracking-wide">
@@ -93,7 +93,7 @@ const RideCard = ({ ride }) => {
                         {ride.name || ride.title}
                     </h3>
                     <p className="font-heading font-black text-sunset-orange text-lg mt-1">
-                        {typeof ride.price === 'number' ? `₹${ride.price}` : ride.price}
+                        ₹{ride.price}
                     </p>
                 </div>
 

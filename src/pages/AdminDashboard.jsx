@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import useStore from '../store/useStore';
 import { LayoutDashboard, Calendar, Users, Utensils, Power, Gamepad2, Ticket, Package, X, RefreshCw, Download, Trash2, User, LogOut, Search, Menu } from 'lucide-react';
 import jsPDF from 'jspdf';
+import * as XLSX from 'xlsx';
 import { formatTime12h } from '../utils/timeUtils';
 import autoTable from 'jspdf-autotable';
 import { API_URL } from '../config/api';
@@ -27,7 +28,7 @@ const AdminDashboard = () => {
     const [bookings, setBookings] = useState([]);
 
     // Access global store
-    const { setUser, user, dineItems, rideItems, setDineItems, setRideItems } = useStore();
+    const { setUser, user, dineItems, rideItems, setDineItems, setRideItems, isDomeBookingEnabled, setDomeBookingEnabled, domeCapacity, setDomeCapacity } = useStore();
 
     // Initialize products with cached data from store
     const [products, setProducts] = useState([...(rideItems || []), ...(dineItems || [])]);
@@ -114,7 +115,7 @@ const AdminDashboard = () => {
                             category: r.category || 'play'
                         }));
                         setRideItems(taggedRides); // Update global cache
-                        taggedRides.forEach(p => allProductsMap.set(p._id || p.id || Math.random().toString(), p));
+                        taggedRides.forEach(p => allProductsMap.set(`play_${p._id || p.id || Math.random().toString()}`, p));
                     }
                 }
 
@@ -127,7 +128,7 @@ const AdminDashboard = () => {
                             category: d.category || 'dine'
                         }));
                         setDineItems(taggedDine); // Update global cache
-                        taggedDine.forEach(p => allProductsMap.set(p._id || p.id || Math.random().toString(), p));
+                        taggedDine.forEach(p => allProductsMap.set(`dine_${p._id || p.id || Math.random().toString()}`, p));
                     }
                 }
 
@@ -206,17 +207,6 @@ const AdminDashboard = () => {
                     const dashStatsData = await dashStatsRes.json();
                     setDashboardStats(dashStatsData);
                     console.log("Dashboard Stats Fetch Success:", dashStatsData);
-
-                    // Extract all rides from the dashboard analytics to bypass the 10-rides pagination limit
-                    const allRides = dashStatsData.rides || dashStatsData.allRides || dashStatsData.ridesList || dashStatsData.data?.rides || dashStatsData.e3Rides || (Array.isArray(dashStatsData) ? dashStatsData : null);
-                    if (Array.isArray(allRides) && allRides.length > 0) {
-                        const taggedRides = allRides.map(r => ({ ...r, category: r.category || 'play' }));
-                        setRideItems(taggedRides);
-                        setProducts(prev => {
-                            const withoutRides = prev.filter(p => p.category !== 'play');
-                            return [...withoutRides, ...taggedRides];
-                        });
-                    }
                 }
             } catch (dashStatsErr) {
                 console.error("Dashboard Stats fetch error:", dashStatsErr);
@@ -265,58 +255,77 @@ const AdminDashboard = () => {
         };
     }, [transactions, filterType, platformStats]);
 
-    const generatePDF = () => {
-        try {
-            const doc = new jsPDF();
-            doc.setFontSize(18);
-            doc.text('Ethree Food Court - Transaction Report', 14, 22);
-            doc.setFontSize(11);
-            doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 30);
+    const domeTransactions = useMemo(() => {
+        const list = [];
+        transactions.forEach(tx => {
+            const status = (tx.status || '').toLowerCase();
+            const paymentStatus = (tx.paymentStatus || '').toLowerCase();
+            const isPaid = paymentStatus === 'paid' || paymentStatus === 'success' || paymentStatus === 'completed' || status === 'confirmed' || status === 'success' || status === 'completed';
 
+            if (isPaid && tx.items) {
+                const domeItems = tx.items.filter(i => i.stall === 'Dome' || i.name === 'Glass Dome' || i?.details?.category === 'Dining Dome');
+                domeItems.forEach(item => {
+                    list.push({
+                        id: tx._id + '-' + (item._id || Math.random().toString()),
+                        bookingId: tx._id,
+                        name: item.details?.guestName || tx.customer?.name || tx.customerName || tx.user?.name || 'Customer',
+                        mobile: tx.customer?.mobile || tx.customerPhone || tx.customerMobile || tx.user?.mobile || 'N/A',
+                        email: tx.customer?.email || tx.user?.email || '',
+                        date: item.details?.date || tx.createdAt,
+                        time: item.details?.time || new Date(tx.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+                        guests: item.details?.guests || 1,
+                        domes: item.details?.domes || 1,
+                        duration: item.details?.duration || '1 Hour',
+                        price: tx.totalAmount || tx.amount || item.price || 0,
+                        facility: item.details?.category || item.name || 'Glass Dome',
+                        quantity: item.quantity || 1
+                    });
+                });
+            }
+        });
+        return list.sort((a, b) => new Date(b.date) - new Date(a.date));
+    }, [transactions]);
+
+    const exportToExcel = () => {
+        try {
+            // 1. Prepare Transactions Data
+            const transactionData = filteredTransactions.map(tx => ({
+                'Order ID': `#${tx._id.slice(-6).toUpperCase()}`,
+                'Date': new Date(tx.createdAt).toLocaleDateString(),
+                'Time': new Date(tx.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+                'Items': tx.items ? tx.items.map(i => `${i.quantity}x ${i.name}`).join(', ') : 'N/A',
+                'Amount (Rs.)': tx.totalAmount || tx.amount || 0,
+                'Status': 'Confirmed'
+            }));
+
+            // 2. Prepare Daily Summary Data
             const grouped = filteredTransactions.reduce((groups, tx) => {
                 const date = new Date(tx.createdAt).toLocaleDateString();
-                if (!groups[date]) groups[date] = [];
-                groups[date].push(tx);
+                if (!groups[date]) groups[date] = { 'Date': date, 'Total Revenue (Rs.)': 0, 'Orders Count': 0 };
+                groups[date]['Total Revenue (Rs.)'] += (tx.totalAmount || tx.amount || 0);
+                groups[date]['Orders Count'] += 1;
                 return groups;
             }, {});
+            const summaryData = Object.values(grouped);
 
-            let yPos = 40;
-            Object.keys(grouped).forEach(date => {
-                const dateTrans = grouped[date];
-                const dayTotal = dateTrans.reduce((sum, tx) => sum + (tx.totalAmount || tx.amount || 0), 0);
+            // 3. Create Workbook and Sheets
+            const wb = XLSX.utils.book_new();
+            
+            const wsTransactions = XLSX.utils.json_to_sheet(transactionData);
+            XLSX.utils.book_append_sheet(wb, wsTransactions, 'Transactions');
 
-                if (yPos > 250) { doc.addPage(); yPos = 20; }
-                doc.setFontSize(14);
-                doc.setTextColor(0, 128, 128);
-                doc.text(`${date} - Total: Rs. ${dayTotal}`, 14, yPos);
-                yPos += 10;
+            const wsSummary = XLSX.utils.json_to_sheet(summaryData);
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'Daily Summary');
 
-                const tableData = dateTrans.map(tx => [
-                    `#${tx._id.slice(-6).toUpperCase()}`,
-                    new Date(tx.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
-                    tx.items ? tx.items.map(i => `${i.quantity}x ${i.name}`).join(', ').substring(0, 50) + (tx.items.length > 2 ? '...' : '') : 'N/A',
-                    `Rs. ${tx.totalAmount || tx.amount}`
-                ]);
+            // 4. Grand Total Sheet
+            const wsTotal = XLSX.utils.json_to_sheet([{ 'Grand Total Revenue (Rs.)': totalAmount }]);
+            XLSX.utils.book_append_sheet(wb, wsTotal, 'Grand Total');
 
-                autoTable(doc, {
-                    startY: yPos,
-                    head: [['Order ID', 'Time', 'Items', 'Amount']],
-                    body: tableData,
-                    theme: 'grid',
-                    headStyles: { fillColor: [41, 128, 185] },
-                    styles: { fontSize: 8 },
-                    margin: { left: 14, right: 14 }
-                });
-                yPos = doc.lastAutoTable.finalY + 15;
-            });
-
-            doc.setFontSize(16);
-            doc.setTextColor(255, 69, 0);
-            doc.text(`Grand Total Revenue: Rs. ${totalAmount}`, 14, yPos);
-            doc.save('ethree_food_court_transactions.pdf');
+            // 5. Save File
+            XLSX.writeFile(wb, `ethree_transaction_report_${new Date().toISOString().split('T')[0]}.xlsx`);
         } catch (err) {
-            console.error("PDF Generation Error:", err);
-            alert("Failed to generate PDF.");
+            console.error("Excel Export Error:", err);
+            alert("Failed to export data to Excel.");
         }
     };
 
@@ -506,7 +515,7 @@ const AdminDashboard = () => {
         // If booking.time is ALREADY formatted "2:30 PM - 3:30 PM", then formatTime12h() returns it AS IS.
         // So safe to assume booking.time is display ready or needs simple formatting check.
         // Time (already formatted string)
-        const timeStr = booking.time;
+        const timeStr = formatTime12h(booking.time);
         doc.text(`Time Slot: ${timeStr}`, 115, 86);
 
         // Table Header
@@ -565,11 +574,11 @@ const AdminDashboard = () => {
             name: formData.name,
             price: Number(formData.price),
             image: formData.image,
-            status: formData.status === 'open' ? 'on' : 'off', // Frontend 'open/closed' -> Backend 'on/off'
         };
 
         if (formData.category === 'play') {
             payload.category = 'play';
+            payload.status = formData.status === 'open' ? 'on' : 'off';
             payload.desc = formData.description;
             // Map "Ride Category" to 'type'
             payload.type = formData.stall || 'Ride';
@@ -585,7 +594,6 @@ const AdminDashboard = () => {
             payload.cuisine = formData.cuisine || 'General';
             // Treat the Name input as the Stall Name for Dine items
             payload.stall = formData.name;
-            payload.open = formData.status === 'open';
             payload.menuImages = formData.menuImages || [];
             payload.contactNumber = formData.contactNumber || '';
         }
@@ -873,13 +881,53 @@ const AdminDashboard = () => {
                                     <h2 className="text-xl font-bold text-charcoal-grey">Dome Bookings</h2>
                                     <p className="text-sm text-gray-500">Manage private immersive dome sessions and attendance.</p>
                                 </div>
-                                <button
-                                    onClick={fetchData}
-                                    className="flex items-center gap-2 text-sm text-gray-500 hover:text-riverside-teal font-bold transition-colors bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm"
-                                >
-                                    <RefreshCw size={16} />
-                                    Refresh Sessions
-                                </button>
+                                <div className="flex items-center gap-4">
+                                    <div className="flex items-center gap-6 bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm">
+                                        <div className="flex items-center gap-2 border-r border-gray-100 pr-4">
+                                            <span className={`text-xs font-bold uppercase tracking-wider ${isDomeBookingEnabled ? 'text-green-500' : 'text-red-500'}`}>
+                                                Booking: {isDomeBookingEnabled ? 'ON' : 'OFF'}
+                                            </span>
+                                            <button
+                                                onClick={() => setDomeBookingEnabled(!isDomeBookingEnabled)}
+                                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${isDomeBookingEnabled ? 'bg-riverside-teal' : 'bg-gray-200'}`}
+                                            >
+                                                <span
+                                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isDomeBookingEnabled ? 'translate-x-6' : 'translate-x-1'}`}
+                                                />
+                                            </button>
+                                        </div>
+
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Domes Capacity</span>
+                                            <div className="flex items-center gap-2">
+                                                <button 
+                                                    onClick={() => setDomeCapacity(Math.max(1, (domeCapacity || 6) - 1))}
+                                                    className="w-7 h-7 rounded bg-gray-50 flex items-center justify-center hover:bg-gray-100 border border-gray-100 text-gray-400 hover:text-charcoal-grey transition-colors"
+                                                >
+                                                    <span className="text-xl leading-none mt-[-2px]">-</span>
+                                                </button>
+                                                <div className="w-8 text-center">
+                                                    <span className="text-sm font-black text-riverside-teal">
+                                                        {domeCapacity || 6}
+                                                    </span>
+                                                </div>
+                                                <button 
+                                                    onClick={() => setDomeCapacity((domeCapacity || 6) + 1)}
+                                                    className="w-7 h-7 rounded bg-gray-50 flex items-center justify-center hover:bg-gray-100 border border-gray-100 text-gray-400 hover:text-charcoal-grey transition-colors"
+                                                >
+                                                    <span className="text-xl leading-none mt-[-2px]">+</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={fetchData}
+                                        className="flex items-center gap-2 text-sm text-gray-500 hover:text-riverside-teal font-bold transition-colors bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm"
+                                    >
+                                        <RefreshCw size={16} />
+                                        Refresh Sessions
+                                    </button>
+                                </div>
                             </div>
 
                             <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
@@ -895,19 +943,19 @@ const AdminDashboard = () => {
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-50">
-                                            {bookings.filter(b => b.facility?.toLowerCase().includes('dome')).slice(0, bookingsVisibleCount).map((booking) => (
+                                            {domeTransactions.slice(0, bookingsVisibleCount).map((booking) => (
                                                 <tr key={booking.id} className="hover:bg-gray-50 transition-colors">
                                                     <td className="px-6 py-4 text-xs font-mono text-gray-900 font-bold">
-                                                        #{booking.bookingId || (booking.id && booking.id.toString().slice(-6).toUpperCase())}
+                                                        #{(booking.bookingId || '').toString().slice(-6).toUpperCase()}
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <div className="text-sm font-bold text-charcoal-grey">{booking.name}</div>
                                                         <div className="text-[11px] text-gray-400 font-medium">+91 {booking.mobile}</div>
                                                     </td>
                                                     <td className="px-6 py-4 text-sm text-gray-600 font-medium">
-                                                        {new Date(booking.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                                                        {new Date(booking.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) }
                                                         <span className="text-gray-300 mx-2">|</span>
-                                                        <span className="text-riverside-teal font-bold">{booking.time}</span>
+                                                        <span className="text-riverside-teal font-bold">{formatTime12h(booking.time)}</span>
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className="px-3 py-1 bg-riverside-teal/5 text-riverside-teal rounded-lg font-bold text-xs border border-riverside-teal/10">
@@ -922,17 +970,10 @@ const AdminDashboard = () => {
                                                             <Download size={14} />
                                                             Receipt
                                                         </button>
-                                                        <button
-                                                            onClick={() => handleDeleteBooking(booking.id)}
-                                                            className="p-1.5 text-gray-300 hover:text-red-500 transition-colors"
-                                                            title="Cancel Booking"
-                                                        >
-                                                            <Trash2 size={16} />
-                                                        </button>
                                                     </td>
                                                 </tr>
                                             ))}
-                                            {bookings.filter(b => b.facility?.toLowerCase().includes('dome')).length === 0 && (
+                                            {domeTransactions.length === 0 && (
                                                 <tr>
                                                     <td colSpan="5" className="px-6 py-12 text-center">
                                                         <div className="flex flex-col items-center gap-3 grayscale opacity-30">
@@ -990,7 +1031,7 @@ const AdminDashboard = () => {
                                                         {booking.guests}
                                                     </td>
                                                     <td className="px-5 py-3 text-xs text-gray-500 whitespace-nowrap">
-                                                        {booking.date} <span className="text-gray-300 mx-1">•</span> {booking.time}
+                                                        {booking.date} <span className="text-gray-300 mx-1">•</span> {formatTime12h(booking.time)}
                                                     </td>
                                                     <td className="px-5 py-3 flex items-center justify-end gap-2">
                                                         <button
@@ -1174,7 +1215,7 @@ const AdminDashboard = () => {
                                         <div className="p-3 flex flex-col flex-1 justify-between bg-charcoal-grey min-h-[100px]">
                                             <div className="flex flex-col items-center justify-center flex-grow">
                                                 <h3 className="text-white font-bold text-xs leading-tight text-center">{ride.name}</h3>
-                                                {ride.isCombo && (
+                                                {(ride.isCombo || ride.rideCount > 0) && (
                                                     <div className="mt-1 flex flex-col gap-1 items-center">
                                                         <div className="px-2 py-0.5 bg-sunset-orange/90 border-2 border-white/80 rounded-md shadow-lg w-fit">
                                                             <p className="text-[9px] text-white font-black text-center whitespace-nowrap uppercase tracking-wide">
@@ -1417,7 +1458,7 @@ const AdminDashboard = () => {
                                         <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Rides Active</p>
                                         <p className="text-2xl font-bold text-green-600">
                                             {dashboardStats?.activeRides ?? dashboardStats?.ridesActive ?? products.filter(p => p.category === 'play' && p.status !== 'off' && p.status !== 'closed').length}
-                                            <span className="text-sm text-gray-400 font-normal ml-1">/ {dashboardStats?.totalRides ?? dashboardStats?.ridesCount ?? products.filter(p => p.category === 'play').length}</span>
+                                            {/* <span className="text-sm text-gray-400 font-normal ml-1">/ {dashboardStats?.totalRides ?? dashboardStats?.ridesCount ?? products.filter(p => p.category === 'play').length}</span> */}
                                         </p>
                                     </div>
                                 </div>
@@ -1550,8 +1591,8 @@ const AdminDashboard = () => {
                                                 ₹<AnimatedNumber value={totalAmount} />
                                             </p>
                                         </div>
-                                        <button onClick={generatePDF} className="bg-charcoal-grey text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-opacity-90 transition-colors text-xs uppercase tracking-wide">
-                                            <Download size={16} /> Export PDF
+                                        <button onClick={exportToExcel} className="bg-charcoal-grey text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-opacity-90 transition-colors text-xs uppercase tracking-wide">
+                                            <Download size={16} /> Export Data
                                         </button>
                                     </div>
                                 </div>

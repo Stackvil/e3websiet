@@ -66,10 +66,22 @@ const useStore = create(
 
             rideItems: [],
             setRideItems: (items) => set({ rideItems: items }),
+
+            isDomeBookingEnabled: true,
+            setDomeBookingEnabled: (enabled) => set({ isDomeBookingEnabled: enabled }),
+
+            domeCapacity: 6,
+            setDomeCapacity: (capacity) => set({ domeCapacity: capacity }),
         }),
         {
             name: 'ethree-storage-v1',
-            partialize: (state) => ({ cart: state.cart, user: state.user, tickets: state.tickets }),
+            partialize: (state) => ({ 
+                cart: state.cart, 
+                user: state.user, 
+                tickets: state.tickets, 
+                isDomeBookingEnabled: state.isDomeBookingEnabled,
+                domeCapacity: state.domeCapacity
+            }),
         }
     )
 );

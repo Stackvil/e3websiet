@@ -45,7 +45,7 @@ const SlotCell = ({ slot, selected, onSelect }) => {
             <span className="block leading-tight">{label12(slot.startTime)}</span>
             {isBooked && <span className="block text-[9px] font-normal mt-0.5 opacity-70">Booked</span>}
             {isPast && <span className="block text-[9px] font-normal mt-0.5 opacity-50">Past</span>}
-            {isAvailable && !isSelected && <span className="block text-[9px] font-normal mt-0.5 opacity-70">₹1,000</span>}
+            {isAvailable && !isSelected && <span className="block text-[9px] font-normal mt-0.5 opacity-70">₹1,090</span>}
             {isSelected && <span className="block text-[9px] font-normal mt-0.5">Selected ✓</span>}
         </motion.button>
     );
@@ -150,18 +150,35 @@ const Events = ({ location = 'E3' }) => {
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({
                     location,
-                    items: [{
-                        id: selectedRoom?._id || `event-${Date.now()}`,
-                        product: selectedRoom?._id,
-                        name: `${selectedRoom?.name} Booking`,
-                        price: 1000,
-                        quantity: 1,
-                        image: selectedRoom?.image,
-                        details: { date: selectedDate, startTime: selectedSlot.startTime, endTime: selectedSlot.endTime, guests: guestCount, hours: 1 }
-                    }]
+                    items: [
+                        {
+                            id: String(selectedRoom?._id || selectedRoom?.id || `event-${Date.now()}`),
+                            product: String(selectedRoom?._id || selectedRoom?.id || '1'),
+                            name: `${selectedRoom?.name} Booking`,
+                            price: 1000,
+                            quantity: 1,
+                            image: selectedRoom?.image,
+                            stall: 'Events',
+                            details: { date: selectedDate, startTime: selectedSlot.startTime, endTime: selectedSlot.endTime, guests: Number(guestCount), hours: 1 }
+                        },
+                        {
+                            id: 'tax-gst',
+                            name: 'GST (9%)',
+                            price: 90,
+                            quantity: 1,
+                            stall: 'Tax'
+                        }
+                    ]
                 }),
             });
-            const result = await response.json();
+            let result;
+            try {
+                result = await response.json();
+            } catch (parseErr) {
+                console.error("Backend sent non-JSON response:", parseErr);
+                throw new Error("Our servers are currently unavailable. Please try booking again in a few minutes.");
+            }
+
             if (result.success && result.access_key) {
                 if (result.mode === 'iframe' && window.EasebuzzCheckout) {
                     const eb = new window.EasebuzzCheckout(result.key, result.env);
@@ -218,7 +235,7 @@ const Events = ({ location = 'E3' }) => {
                                 Book the venue by the hour. Decoration & arrangements must be handled by the customer.
                             </p>
                             <span className="mt-4 inline-block bg-yellow-100 text-yellow-800 font-bold text-sm px-3 py-1.5 rounded-lg border border-yellow-200">
-                                ₹1,000 / Hour · Fixed Rate
+                                ₹1,090 / Hour · Fixed Rate
                             </span>
                         </div>
 
@@ -232,7 +249,7 @@ const Events = ({ location = 'E3' }) => {
                                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                                     />
                                     <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-4 py-2 rounded-xl font-bold text-sunset-orange shadow-lg">
-                                        ₹1,000<span className="text-xs text-gray-500 font-normal">/hr</span>
+                                        ₹1,090<span className="text-xs text-gray-500 font-normal">/hr</span>
                                     </div>
                                 </div>
                                 <div className="px-3 pb-2 space-y-3">
@@ -314,7 +331,7 @@ const Events = ({ location = 'E3' }) => {
                                     className="mt-4 p-3 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-between"
                                 >
                                     <div className="text-sm font-bold text-riverside-teal">
-                                        ✓ Selected: {selectedSlot.label}
+                                        ✓ Selected: {formatTime12h(selectedSlot.startTime)} – {formatTime12h(selectedSlot.endTime)}
                                     </div>
                                     <button
                                         type="button"
@@ -378,10 +395,10 @@ const Events = ({ location = 'E3' }) => {
                                         <div className="flex items-center gap-3">
                                             <Clock size={20} className="text-riverside-teal" />
                                             <div>
-                                                <p className="font-black text-lg text-white">{selectedSlot.label}</p>
+                                                <p className="font-black text-lg text-white">{formatTime12h(selectedSlot.startTime)} – {formatTime12h(selectedSlot.endTime)}</p>
                                                 <p className="text-xs text-gray-400">{selectedDate.split('-').reverse().join('/')} · 1 hour</p>
                                             </div>
-                                            <span className="ml-auto font-black text-riverside-teal text-xl">₹1,000</span>
+                                            <span className="ml-auto font-black text-riverside-teal text-xl">₹1,090</span>
                                         </div>
                                     </motion.div>
                                 ) : (
@@ -432,10 +449,13 @@ const Events = ({ location = 'E3' }) => {
                                 </div>
 
                                 {/* Price summary */}
-                                <div className="py-4 border-t border-white/10 flex justify-between items-center">
-                                    <span className="text-gray-400 font-medium">Total</span>
+                                <div className="py-4 border-t border-white/10 flex justify-between items-end">
+                                    <div className="flex flex-col">
+                                        <span className="text-gray-400 font-medium">Total</span>
+                                        <span className="text-[10px] text-gray-400 font-medium italic mt-0.5">(Inclusive of all taxes)</span>
+                                    </div>
                                     <span className="text-2xl font-black text-riverside-teal">
-                                        {selectedSlot ? '₹1,000' : '—'}
+                                        {selectedSlot ? '₹1,090' : '—'}
                                     </span>
                                 </div>
 
@@ -453,7 +473,7 @@ const Events = ({ location = 'E3' }) => {
                                 >
                                     {isPaymentProcessing
                                         ? <><Loader2 size={20} className="animate-spin" /> Processing…</>
-                                        : <>{selectedSlot ? 'Confirm & Pay ₹1,000' : 'Select a Slot First'} <ArrowRight size={20} /></>}
+                                        : <>{selectedSlot ? 'Confirm & Pay ₹1,090' : 'Select a Slot First'} <ArrowRight size={20} /></>}
                                 </button>
                             </form>
 

@@ -48,12 +48,22 @@ const Contact = () => {
 
                             <div className="space-y-10">
                                 <div className="flex gap-6">
-                                    <a href="https://maps.app.goo.gl/hFphRTCW5GM6ttLF9" target="_blank" rel="noopener noreferrer" className="shrink-0">
+                                    <a href="https://www.google.com/maps/place/Ethree/@16.5069905,80.6153581,17z/data=!3m1!4b1!4m6!3m5!1s0x3a35f16664688a5b:0xf7ddbb831382e27b!8m2!3d16.5069905!4d80.6153581!16s%2Fg%2F11hdjzzg1w?entry=tts&g_ep=EgoyMDI2MDIwNC4wIPu8ASoASAFQAw%3D%3D&skid=ddb4bfa4-69ab-464d-af82-d1c84200f531" target="_blank" rel="noopener noreferrer" className="shrink-0">
                                         <MapPin className="text-riverside-teal hover:text-sunset-orange transition-colors" size={28} />
                                     </a>
                                     <div>
                                         <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Address</p>
-                                        <p className="font-bold text-charcoal-grey leading-relaxed">ETHREE FOOD COURT, Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA - 520 013, Andhra Pradesh</p>
+                                        <a 
+                                            href="https://www.google.com/maps/place/Ethree/@16.5069905,80.6153581,17z/data=!3m1!4b1!4m6!3m5!1s0x3a35f16664688a5b:0xf7ddbb831382e27b!8m2!3d16.5069905!4d80.6153581!16s%2Fg%2F11hdjzzg1w?entry=tts&g_ep=EgoyMDI2MDIwNC4wIPu8ASoASAFQAw%3D%3D&skid=ddb4bfa4-69ab-464d-af82-d1c84200f531" 
+                                            target="_blank" 
+                                            rel="noopener noreferrer" 
+                                            className="font-bold text-charcoal-grey leading-relaxed hover:text-riverside-teal transition-colors"
+                                        >
+                                            ETHREE FOOD COURT, <br />
+                                            Padmavathi Ghat, <br />
+                                            Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA, <br />
+                                            Andhra Pradesh - 520013
+                                        </a>
                                     </div>
                                 </div>
 
@@ -93,7 +103,7 @@ const Contact = () => {
                                         <h4 className="font-bold text-lg">Ethree Food Court Vijayawada</h4>
                                         <p className="text-xs text-gray-500 mb-4 font-body">Opp: Pandit Nehru Main Bus Stand</p>
                                         <a
-                                            href="https://maps.app.goo.gl/hFphRTCW5GM6ttLF9"
+                                            href="https://www.google.com/maps/place/Ethree/@16.5069905,80.6153581,17z/data=!3m1!4b1!4m6!3m5!1s0x3a35f16664688a5b:0xf7ddbb831382e27b!8m2!3d16.5069905!4d80.6153581!16s%2Fg%2F11hdjzzg1w?entry=tts&g_ep=EgoyMDI2MDIwNC4wIPu8ASoASAFQAw%3D%3D&skid=ddb4bfa4-69ab-464d-af82-d1c84200f531"
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="bg-sunset-orange text-white px-6 py-2 rounded-xl text-xs font-bold uppercase tracking-widest inline-block hover:bg-opacity-90 transition-opacity"
@@ -112,7 +122,7 @@ const Contact = () => {
                                 </div>
                                 <div>
                                     <h4 className="font-bold">Public Transport</h4>
-                                    <p className="text-sm text-gray-400">Right opposite to Pandit Nehru Main Bus Stand (PNBS)</p>
+                                    <p className="text-sm text-gray-400">Right opposite to Pandit Nehru Main Bus Stand</p>
                                 </div>
                             </div>
                         </div>

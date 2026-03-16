@@ -29,3 +29,34 @@ export const formatDateTime = (dateStr) => {
         return dateStr;
     }
 };
+export const isTicketExpired = (details) => {
+    if (!details || !details.date || (!details.time && !details.startTime)) return false;
+    
+    try {
+        const [day, month, year] = details.date.split('-').reverse().map(Number);
+        const timeStr = details.time || details.startTime;
+        const [time, ampm] = timeStr.split(' ');
+        let [hours, minutes] = time.split(':').map(Number);
+        
+        if (ampm === 'PM' && hours < 12) hours += 12;
+        if (ampm === 'AM' && hours === 12) hours = 0;
+        
+        const slotStart = new Date(year, month - 1, day, hours, minutes);
+        
+        // Add duration if exists (e.g. "1 Hour", "30 Mins")
+        let durationMinutes = 30; // Default
+        if (details.duration) {
+            if (details.duration.toLowerCase().includes('hour')) {
+                durationMinutes = parseInt(details.duration) * 60;
+            } else if (details.duration.toLowerCase().includes('min')) {
+                durationMinutes = parseInt(details.duration);
+            }
+        }
+        
+        const slotEnd = new Date(slotStart.getTime() + durationMinutes * 60000);
+        return new Date() > slotEnd;
+    } catch (e) {
+        console.error("Error checking ticket expiry:", e);
+        return false;
+    }
+};

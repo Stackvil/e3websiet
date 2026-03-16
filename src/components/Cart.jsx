@@ -13,7 +13,9 @@ const Cart = () => {
     const [payError, setPayError] = useState('');
 
 
-    const totalPrice = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const gstAmount = Math.round(subtotal * 0.09);
+    const totalPrice = subtotal + gstAmount;
     const [isProcessing, setIsProcessing] = useState(false);
 
     const initiatePayment = async (overrideUser = null) => {
@@ -31,6 +33,24 @@ const Cart = () => {
             }
         } catch (_) { /* use default E3 */ }
 
+        // Prepare items with GST as a line item
+        const checkoutItems = [
+            ...cart.map(item => ({
+                id: String(item._id || item.id),
+                name: item.name,
+                price: item.price,
+                quantity: item.quantity || 1,
+                details: item.details
+            })),
+            {
+                id: 'tax-gst',
+                name: 'GST (9%)',
+                price: gstAmount,
+                quantity: 1,
+                stall: 'Tax'
+            }
+        ];
+
         try {
             const response = await fetch(`${API_URL}/orders/${location.toLowerCase()}/checkout`, {
                 method: 'POST',
@@ -40,13 +60,7 @@ const Cart = () => {
                 },
                 body: JSON.stringify({
                     location,
-                    items: cart.map(item => ({
-                        id: String(item._id || item.id),
-                        name: item.name,
-                        price: item.price,
-                        quantity: item.quantity || 1,
-                        details: item.details
-                    }))
+                    items: checkoutItems
                 }),
             });
 
@@ -189,10 +203,19 @@ const Cart = () => {
 
                                     {/* Footer */}
                                     {cart.length > 0 && (
-                                        <div className="p-8 bg-creamy-white border-t border-gray-100 space-y-6">
-                                            <div className="flex justify-between items-center">
-                                                <span className="text-gray-400 font-bold uppercase tracking-widest text-xs">Subtotal</span>
-                                                <span className="text-3xl font-heading font-bold text-charcoal-grey">₹{totalPrice}</span>
+                                        <div className="p-8 bg-creamy-white border-t border-gray-100 space-y-4">
+                                            <div className="space-y-2">
+                                                <div className="flex justify-between items-center text-sm">
+                                                    <span className="text-gray-400 font-bold uppercase tracking-widest text-[10px]">Subtotal</span>
+                                                    <span className="font-bold text-charcoal-grey">₹{subtotal}</span>
+                                                </div>
+                                                <div className="flex justify-between items-end pt-2 border-t border-gray-100">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-gray-400 font-bold uppercase tracking-widest text-xs">Total Amount</span>
+                                                        <span className="text-[10px] text-gray-400 font-medium italic mt-0.5">(Inclusive of all taxes)</span>
+                                                    </div>
+                                                    <span className="text-3xl font-heading font-bold text-charcoal-grey">₹{totalPrice}</span>
+                                                </div>
                                             </div>
 
                                             {payError && (

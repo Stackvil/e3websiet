@@ -2,16 +2,18 @@ import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     CheckCircle, ArrowRight, Download, X,
-    Ticket, MapPin, Calendar, Hash, ShieldCheck, Award
+    Ticket, MapPin, Calendar, Hash, ShieldCheck, Award, Clock
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useStore from '../store/useStore';
 import { API_URL } from '../config/api';
+import { generateInvoicePDF } from '../utils/invoiceGenerator';
+import { isTicketExpired, formatTime12h } from '../utils/timeUtils';
 
 const Success = () => {
     const [searchParams] = useSearchParams();
     const orderId = searchParams.get('orderId');
-    const { clearCart, addTicket, tickets, closeCart } = useStore();
+    const { clearCart, addTicket, tickets, closeCart, user } = useStore();
     const [orderData, setOrderData] = useState(null);
     const [bookedItems, setBookedItems] = useState([]);
     const [showInvoice, setShowInvoice] = useState(false);
@@ -30,7 +32,10 @@ const Success = () => {
                     const existingTickets = tickets.filter(t => t.id.startsWith(orderId) || t.id.includes(orderId));
                     if (existingTickets.length === 0) {
                         const generatedTickets = [];
-                        items.forEach(item => {
+                        items.filter(item => {
+                            const itemName = (item.name || '').toLowerCase();
+                            return !itemName.includes('gst') && item.id !== 'tax-gst';
+                        }).forEach(item => {
                             const isCombo = item.isCombo || (item.name && item.name.toLowerCase().includes('combo'));
                             const rideCount = item.rideCount || (isCombo ? 5 : 1);
 
@@ -87,13 +92,23 @@ const Success = () => {
         ? new Date(orderData.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
         : new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
-    const totalAmount = orderData?.amount ||
-        bookedItems.reduce((acc, item) => acc + item.price * (item.quantity || 1), 0);
+    const allItems = orderData?.items || bookedItems;
+    const bookingItems = allItems.filter(item => item.id !== 'tax-gst');
+    const gstItem = allItems.find(item => item.id === 'tax-gst');
+    
+    const subtotal = bookingItems.reduce((acc, item) => acc + Number(item.price) * (item.quantity || 1), 0);
+    const gstAmount = gstItem ? Number(gstItem.price) : Math.round(subtotal * 0.09);
+    const totalAmount = subtotal + gstAmount;
 
-    const isEventOrder = (orderData?.items || bookedItems).some(item =>
+    const isEventOrder = bookingItems.some(item =>
         (item.id && item.id.toString().startsWith('event-')) ||
         (item.name && item.name.toLowerCase().includes('booking')) ||
         item.stall === 'Events'
+    );
+
+    const isDomeOrder = bookingItems.some(item =>
+        (item.name && item.name.toLowerCase().includes('dome')) ||
+        item.stall === 'Dome'
     );
 
     return (
@@ -116,7 +131,11 @@ const Success = () => {
                         <CheckCircle size={36} className="text-white" />
                     </motion.div>
                     <h1 className="text-3xl font-black mb-2 leading-tight">
-                        {isEventOrder ? 'Congratulations! Your event is booked' : 'Your rides are confirmed!'}
+                        {isDomeOrder 
+                            ? 'Congratulations! Your premium dining dome is reserved' 
+                            : isEventOrder 
+                                ? 'Congratulations! Your event is booked' 
+                                : 'Your rides are confirmed!'}
                     </h1>
                     <p className="text-green-50 opacity-90 text-sm font-medium">Check your tickets in your tickets page</p>
 
@@ -140,12 +159,6 @@ const Success = () => {
                         Back to Home <ArrowRight size={20} />
                     </Link>
 
-                    <button
-                        onClick={() => setShowInvoice(true)}
-                        className="w-full text-center text-xs font-bold text-gray-400 hover:text-riverside-teal transition-colors mt-2"
-                    >
-                        View Invoice Receipt
-                    </button>
                 </div>
             </motion.div>
 
@@ -189,190 +202,7 @@ const Success = () => {
                 )}
             </AnimatePresence>
 
-            {/* ══════════════════════════════════
-                INVOICE MODAL
-            ══════════════════════════════════ */}
-            <AnimatePresence>
-                {showInvoice && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
-                        onClick={() => setShowInvoice(false)}
-                    >
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            className="bg-white w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl max-h-[95vh] flex flex-col"
-                            onClick={e => e.stopPropagation()}
-                        >
-                            {/* Invoice Header */}
-                            <div className="bg-[#1D2B44] text-white p-8 flex justify-between items-start">
-                                <div>
-                                    <div className="flex items-center gap-3 mb-3">
-                                        <img src="/logo.jpeg" alt="E3 Logo" className="w-12 h-12 object-contain rounded-lg bg-white p-1" />
-                                        <div>
-                                            <p className="font-bold text-lg leading-none uppercase">ETHREE FOOD COURT</p>
-                                        </div>
-                                    </div>
-                                    <p className="text-gray-400 text-xs">Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand,</p>
-                                    <p className="text-gray-400 text-xs">Krishnalanka, VIJAYAWADA - 520 013, Andhra Pradesh</p>
-                                    <p className="text-gray-400 text-xs mt-1">📞 +91 70369 23456</p>
-                                </div>
-                                <div className="text-right">
-                                    <p className="text-3xl font-black text-white tracking-tight">INVOICE</p>
-                                    <p className="text-blue-300 text-xs mt-1">Tax Invoice / Receipt</p>
-                                    <button
-                                        onClick={() => setShowInvoice(false)}
-                                        className="mt-4 p-1.5 bg-white/10 rounded-full hover:bg-white/20 transition"
-                                    >
-                                        <X size={18} />
-                                    </button>
-                                </div>
-                            </div>
 
-                            {/* Invoice Body */}
-                            <div className="overflow-y-auto flex-1 p-8 space-y-6">
-
-                                {/* Order Meta */}
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="bg-gray-50 rounded-2xl p-4">
-                                        <p className="text-xs text-gray-400 uppercase tracking-widest font-bold mb-1 flex items-center gap-1">
-                                            <Hash size={12} /> Invoice No.
-                                        </p>
-                                        <p className="font-mono font-bold text-charcoal-grey text-sm break-all">{orderId}</p>
-                                    </div>
-                                    <div className="bg-gray-50 rounded-2xl p-4">
-                                        <p className="text-xs text-gray-400 uppercase tracking-widest font-bold mb-1 flex items-center gap-1">
-                                            <Calendar size={12} /> Date & Time
-                                        </p>
-                                        <p className="font-bold text-charcoal-grey text-sm">{orderDate}</p>
-                                    </div>
-                                    <div className="bg-gray-50 rounded-2xl p-4">
-                                        <p className="text-xs text-gray-400 uppercase tracking-widest font-bold mb-1 flex items-center gap-1">
-                                            <MapPin size={12} /> Venue
-                                        </p>
-                                        <p className="font-bold text-charcoal-grey text-[11px] leading-tight">ETHREE FOOD COURT, Padmavathi Ghat, Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA 520 013</p>
-                                    </div>
-                                    <div className="bg-gray-50 rounded-2xl p-4">
-                                        <p className="text-xs text-gray-400 uppercase tracking-widest font-bold mb-1 flex items-center gap-1">
-                                            <ShieldCheck size={12} /> Status
-                                        </p>
-                                        <span className="inline-block bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full uppercase">
-                                            Paid ✓
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Items Table */}
-                                <div>
-                                    <h3 className="font-bold text-charcoal-grey uppercase text-xs tracking-widest mb-3">Booking Details</h3>
-                                    <div className="border border-gray-100 rounded-2xl overflow-hidden">
-                                        <table className="w-full text-sm">
-                                            <thead className="bg-gray-50 text-gray-400 text-xs uppercase tracking-widest">
-                                                <tr>
-                                                    <th className="text-left p-4 font-bold">#</th>
-                                                    <th className="text-left p-4 font-bold">Item</th>
-                                                    <th className="text-center p-4 font-bold">Qty</th>
-                                                    <th className="text-right p-4 font-bold">Price</th>
-                                                    <th className="text-right p-4 font-bold">Total</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-gray-50">
-                                                {(orderData?.items || bookedItems).map((item, i) => (
-                                                    <tr key={i} className="hover:bg-gray-50">
-                                                        <td className="p-4 text-gray-400">{i + 1}</td>
-                                                        <td className="p-4">
-                                                            <p className="font-bold text-charcoal-grey">{item.name}</p>
-                                                            {item.stall && <p className="text-xs text-gray-400">{item.stall}</p>}
-                                                        </td>
-                                                        <td className="p-4 text-center text-gray-600">{item.quantity || 1}</td>
-                                                        <td className="p-4 text-right text-gray-600">
-                                                            {item.displayComboIndex ? '-' : `₹${item.price}`}
-                                                        </td>
-                                                        <td className="p-4 text-right font-bold text-charcoal-grey">
-                                                            {item.displayComboIndex ? '-' : `₹${item.price * (item.quantity || 1)}`}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                                {/* Total */}
-                                <div className="bg-[#1D2B44] text-white rounded-2xl p-5 flex justify-between items-center">
-                                    <div>
-                                        <p className="text-xs text-gray-400 uppercase tracking-widest">Total Amount Paid</p>
-                                        <p className="text-3xl font-black mt-1">₹{totalAmount}</p>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-xs text-gray-400">Payment via</p>
-                                        <p className="font-bold text-sm mt-0.5">Easebuzz</p>
-                                        <span className="text-[10px] bg-green-500 text-white px-2 py-0.5 rounded-full mt-1 inline-block">Verified</span>
-                                    </div>
-                                </div>
-
-                                {/* Per-ticket QR Grid inside invoice */}
-                                {bookedItems.length > 0 && (
-                                    <div>
-                                        <h3 className="font-bold text-charcoal-grey uppercase text-xs tracking-widest mb-3">
-                                            Ticket QR Codes — Show at Entry
-                                        </h3>
-                                        <div className="grid grid-cols-3 gap-3">
-                                            {bookedItems.map((item, index) => {
-                                                const ticketId = `${orderId}-${index + 1}`;
-                                                return (
-                                                    <div key={index} className="bg-gray-50 rounded-2xl p-3 flex flex-col items-center border border-gray-100">
-                                                        <img
-                                                            src={`https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${ticketId}&margin=4`}
-                                                            alt={`QR ${index + 1}`}
-                                                            className="rounded-xl border-2 border-white shadow"
-                                                        />
-                                                        <p className="text-[10px] font-bold text-charcoal-grey mt-2 text-center truncate w-full">{item.name}</p>
-                                                        <p className="text-[10px] text-gray-400 font-mono">#{index + 1}</p>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Main Order QR */}
-                                <div className="flex items-center gap-6 bg-gray-50 rounded-2xl p-5">
-                                    <img
-                                        src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${orderId}&margin=5`}
-                                        alt="Order QR"
-                                        className="rounded-xl border-2 border-white shadow"
-                                    />
-                                    <div>
-                                        <p className="font-bold text-charcoal-grey text-sm">Master Order QR</p>
-                                        <p className="text-xs text-gray-400 mt-1 leading-relaxed">Scan at the main entry gate. Valid only for the date of purchase. Non-transferable.</p>
-                                        <p className="text-[10px] font-mono text-gray-400 mt-1">{orderId}</p>
-                                    </div>
-                                </div>
-
-                                {/* Footer */}
-                                <p className="text-center text-xs text-gray-400 leading-relaxed border-t border-gray-100 pt-4">
-                                    Thank you for visiting Ethree Food Court! 🎉 This is a computer-generated invoice and does not require a signature.<br />
-                                    © {new Date().getFullYear()} Ethree Food Court. All Rights Reserved.
-                                </p>
-                            </div>
-
-                            <div className="p-5 border-t border-gray-100 flex">
-                                <button
-                                    onClick={() => setShowInvoice(false)}
-                                    className="w-full flex items-center justify-center gap-2 py-3 border-2 border-gray-100 text-charcoal-grey rounded-2xl font-bold text-sm hover:border-gray-300 transition"
-                                >
-                                    <X size={16} /> Close
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
         </div>
     );
 };
