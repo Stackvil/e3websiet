@@ -71,7 +71,7 @@ const Contact = () => {
                                     <Phone className="text-riverside-teal shrink-0" size={28} />
                                     <div>
                                         <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Phone</p>
-                                        <p className="font-bold text-charcoal-grey">70369 23456</p>
+                                        <p className="font-bold text-charcoal-grey">+91 70369 23456</p>
                                     </div>
                                 </div>
 

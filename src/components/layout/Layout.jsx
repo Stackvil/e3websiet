@@ -211,8 +211,8 @@ const Layout = ({ children }) => {
             </main>
             {(!user || user.role !== 'employee') && !isAdmin ? (
                 <footer className={`bg-white border-t border-gray-100 pt-16 pb-16 md:pb-24 px-6 mt-auto transition-all duration-300 ${isAdmin ? 'md:ml-64' : ''}`}>
-                    <div className="container mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
-                        <div className="col-span-2">
+                    <div className="container mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+                        <div className="lg:col-span-2">
                             <Link to="/" className="inline-block mb-8 group">
                                 <Logo className="scale-90 origin-left transition-transform group-hover:scale-95" />
                             </Link>
@@ -234,15 +234,15 @@ const Layout = ({ children }) => {
                                         href="https://www.google.com/maps/place/Ethree/@16.5069905,80.6153581,17z/data=!3m1!4b1!4m6!3m5!1s0x3a35f16664688a5b:0xf7ddbb831382e27b!8m2!3d16.5069905!4d80.6153581!16s%2Fg%2F11hdjzzg1w?entry=tts&g_ep=EgoyMDI2MDIwNC4wIPu8ASoASAFQAw%3D%3D&skid=ddb4bfa4-69ab-464d-af82-d1c84200f531" 
                                         target="_blank" 
                                         rel="noopener noreferrer" 
-                                        className="flex items-center gap-3 group transition-colors hover:text-riverside-teal text-left"
+                                        className="flex items-start gap-3 group transition-colors hover:text-riverside-teal text-left max-w-sm"
                                     >
-                                        <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-riverside-teal group-hover:bg-riverside-teal group-hover:text-white transition-all shrink-0">
+                                        <div className="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-riverside-teal group-hover:bg-riverside-teal group-hover:text-white transition-all shrink-0 mt-0.5">
                                             <MapPin size={14} />
                                         </div>
-                                        <span>
-                                            ETHREE FOOD COURT, <br />
-                                            Padmavathi Ghat, <br />
-                                            Opp: Pandit Nehru Main Bus Stand, Krishnalanka, VIJAYAWADA, <br />
+                                        <span className="flex-1 text-sm leading-relaxed text-charcoal-grey">
+                                            ETHREE FOOD COURT, Padmavathi Ghat, <br />
+                                            Opp: Pandit Nehru Main Bus Stand, <br />
+                                            Krishnalanka, VIJAYAWADA, <br />
                                             Andhra Pradesh - 520013
                                         </span>
                                     </a>
