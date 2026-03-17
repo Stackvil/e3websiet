@@ -79,7 +79,20 @@ const Success = () => {
 
     useEffect(() => {
         if (orderData && !rewardTriggered) {
-            if (Number(orderData.amount) >= 500) {
+            // Determine if the order contains any "rides" (not domes or events)
+            const bookingItems = (orderData.items || []).filter(item => item.id !== 'tax-gst');
+            const hasRides = bookingItems.some(item => {
+                const name = (item.name || '').toLowerCase();
+                const stall = item.stall || '';
+                const isEvent = (item.id && (item.id.toString().startsWith('event-') || item.id.toString().startsWith('booking-'))) ||
+                                name.includes('booking') ||
+                                name.includes('event') ||
+                                ['Events', 'EventSpace', 'PartySpace', 'Zone'].includes(stall);
+                const isDome = name.includes('dome') || stall === 'Dome';
+                return !isEvent && !isDome;
+            });
+
+            if (Number(orderData.amount) >= 500 && hasRides) {
                 setTimeout(() => setShowReward(true), 1500); // Show reward after a short delay
                 setRewardTriggered(true);
             }

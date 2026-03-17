@@ -54,19 +54,20 @@ export const fetchWithAuth = async (url, options = {}) => {
                     config.headers['x-auth-token'] = token;
                     config.headers['Authorization'] = `Bearer ${token}`;
 
-                    // 3. Retry original request
-                    response = await fetch(url, config);
+                    // 3. Retry original request and return IT
+                    return await fetch(url, config);
                 }
-                console.error("Refresh token failed or expired.");
-                useStore.getState().setUser(null);
-                localStorage.removeItem('token');
-                localStorage.removeItem('refreshToken');
-                localStorage.removeItem('user');
-                
-                // We don't force a redirect here to avoid infinite loops during hydration.
-                // The components (AdminDashboard/Scanner) will handle the redirect 
-                // when they see the user is null.
             }
+            
+            // If we're here, refresh failed or didn't return a token
+            console.error("Refresh token failed or expired.");
+            useStore.getState().setUser(null);
+            localStorage.removeItem('token');
+            localStorage.removeItem('refreshToken');
+            localStorage.removeItem('user');
+            
+            // Return the original 401 response so the UI knows it failed
+            return response;
         } catch (err) {
             console.error('Failed to refresh token during fetchWithAuth:', err);
         }

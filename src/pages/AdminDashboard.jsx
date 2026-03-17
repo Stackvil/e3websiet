@@ -68,7 +68,7 @@ const AdminDashboard = () => {
     // Add cuisine to initial state if editing doesn't provide it
     const defaultForm = { name: '', category: 'dine', price: '', description: '', image: '', images: [], menuImages: [], status: 'open', cuisine: '', ageGroup: 'Adults', stall: '', isCombo: false, rideCount: '', contactNumber: '' };
     const navigate = useNavigate();
-    
+
     // Protection: Redirect if user is not an admin
     useEffect(() => {
         if (user && user.role !== 'admin') {
@@ -93,7 +93,7 @@ const AdminDashboard = () => {
         setFetchError(null);
         const token = localStorage.getItem('token');
         const headers = { 'x-auth-token': token };
-        
+
         try {
             console.log("Fetching admin data...");
 
@@ -111,7 +111,7 @@ const AdminDashboard = () => {
                     // Update products locally too if needed
                     setProducts(prev => {
                         const otherCat = prev.filter(p => p.category !== 'play');
-                        return [...rides.map(r => ({...r, category: 'play'})), ...otherCat];
+                        return [...rides.map(r => ({ ...r, category: 'play' })), ...otherCat];
                     });
                 }
 
@@ -121,7 +121,7 @@ const AdminDashboard = () => {
                     setDineItems(dine);
                     setProducts(prev => {
                         const otherCat = prev.filter(p => p.category !== 'dine');
-                        return [...dine.map(d => ({...d, category: 'dine'})), ...otherCat];
+                        return [...dine.map(d => ({ ...d, category: 'dine' })), ...otherCat];
                     });
                 }
             } catch (err) { console.error("Products fetch error:", err); }
@@ -238,14 +238,27 @@ const AdminDashboard = () => {
             if (isPaid && tx.items) {
                 const domeItems = tx.items.filter(i => i.stall === 'Dome' || i.name === 'Glass Dome' || i?.details?.category === 'Dining Dome');
                 domeItems.forEach(item => {
+                    // Try to find a matching booking in the 'bookings' state for more detailed info (like mobile)
+                    const matchingBooking = bookings.find(b => {
+                        const txId = (tx._id || '').toString();
+                        const bId = (b.id || '').toString();
+                        const bBookingId = (b.bookingId || '').toString();
+                        
+                        return bId === txId || 
+                               bBookingId === txId || 
+                               (bBookingId && txId && (bBookingId.includes(txId) || txId.includes(bBookingId))) ||
+                               (b.name?.toLowerCase() === (tx.customer?.name || tx.customerName || tx.user?.name || '').toLowerCase() && 
+                                b.date === (item.details?.date || tx.createdAt));
+                    });
+
                     list.push({
                         id: tx._id + '-' + (item._id || Math.random().toString()),
                         bookingId: tx._id,
-                        name: item.details?.guestName || tx.customer?.name || tx.customerName || tx.user?.name || 'Customer',
-                        mobile: tx.customer?.mobile || tx.customerPhone || tx.customerMobile || tx.user?.mobile || 'N/A',
-                        email: tx.customer?.email || tx.user?.email || '',
-                        date: item.details?.date || tx.createdAt,
-                        time: item.details?.time || new Date(tx.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
+                        name: item.details?.guestName || matchingBooking?.name || tx.customer?.name || tx.customerName || tx.user?.name || tx.userName || 'Customer',
+                        mobile: tx.phone || matchingBooking?.mobile || tx.customer?.mobile || tx.customerPhone || tx.customerMobile || tx.userMobile || tx.user?.mobile || tx.mobile || 'N/A',
+                        email: tx.customer?.email || matchingBooking?.email || tx.user?.email || '',
+                        date: item.details?.date || matchingBooking?.date || tx.createdAt,
+                        time: item.details?.time || matchingBooking?.time || new Date(tx.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }),
                         guests: item.details?.guests || 1,
                         domes: item.details?.domes || 1,
                         duration: item.details?.duration || '1 Hour',
@@ -257,7 +270,7 @@ const AdminDashboard = () => {
             }
         });
         return list.sort((a, b) => new Date(b.date) - new Date(a.date));
-    }, [transactions]);
+    }, [transactions, bookings]);
 
     const exportToExcel = () => {
         try {
@@ -283,7 +296,7 @@ const AdminDashboard = () => {
 
             // 3. Create Workbook and Sheets
             const wb = XLSX.utils.book_new();
-            
+
             const wsTransactions = XLSX.utils.json_to_sheet(transactionData);
             XLSX.utils.book_append_sheet(wb, wsTransactions, 'Transactions');
 
@@ -426,7 +439,7 @@ const AdminDashboard = () => {
         const newStatus = (ride.status === 'closed' || ride.status === 'off') ? 'on' : 'off';
 
         try {
-            const res = await fetch(`${API_URL}/e4/rides/${ride._id}`, {
+            const res = await fetch(`${API_URL}/e3/rides/${ride._id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -655,8 +668,8 @@ const AdminDashboard = () => {
         e.preventDefault();
         const token = localStorage.getItem('token');
         const isEditing = !!editingItem;
-        const endpoint = isEditing 
-            ? `${API_URL}/employees/E3/${editingItem._id || editingItem.id}` 
+        const endpoint = isEditing
+            ? `${API_URL}/employees/E3/${editingItem._id || editingItem.id}`
             : `${API_URL}/employees/E3`;
 
         try {
@@ -953,7 +966,7 @@ const AdminDashboard = () => {
                                         <div className="flex items-center gap-3">
                                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Domes Capacity</span>
                                             <div className="flex items-center gap-2">
-                                                <button 
+                                                <button
                                                     onClick={() => setDomeCapacity(Math.max(1, (domeCapacity || 6) - 1))}
                                                     className="w-7 h-7 rounded bg-gray-50 flex items-center justify-center hover:bg-gray-100 border border-gray-100 text-gray-400 hover:text-charcoal-grey transition-colors"
                                                 >
@@ -964,7 +977,7 @@ const AdminDashboard = () => {
                                                         {domeCapacity || 6}
                                                     </span>
                                                 </div>
-                                                <button 
+                                                <button
                                                     onClick={() => setDomeCapacity((domeCapacity || 6) + 1)}
                                                     className="w-7 h-7 rounded bg-gray-50 flex items-center justify-center hover:bg-gray-100 border border-gray-100 text-gray-400 hover:text-charcoal-grey transition-colors"
                                                 >
@@ -1003,10 +1016,14 @@ const AdminDashboard = () => {
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <div className="text-sm font-bold text-charcoal-grey">{booking.name}</div>
-                                                        <div className="text-[11px] text-gray-400 font-medium">+91 {booking.mobile}</div>
+                                                        <div className="text-[11px] text-gray-400 font-medium">
+                                                            {booking.mobile && booking.mobile !== 'N/A' 
+                                                                ? (booking.mobile.toString().startsWith('+91') ? booking.mobile : `+91 ${booking.mobile}`) 
+                                                                : 'Contact N/A'}
+                                                        </div>
                                                     </td>
                                                     <td className="px-6 py-4 text-sm text-gray-600 font-medium">
-                                                        {new Date(booking.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) }
+                                                        {new Date(booking.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                                                         <span className="text-gray-300 mx-2">|</span>
                                                         <span className="text-riverside-teal font-bold">{formatTime12h(booking.time)}</span>
                                                     </td>
@@ -1743,7 +1760,7 @@ const AdminDashboard = () => {
                                     Add New Employee
                                 </button>
                             </div>
-                            
+
                             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                                     <h2 className="text-lg font-bold font-heading text-charcoal-grey">Authorized Employees List</h2>

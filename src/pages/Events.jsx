@@ -8,7 +8,7 @@ import { formatTime12h } from '../utils/timeUtils';
 
 const EVENT_SPACE = {
     id: 1,
-    name: 'Party Zone',
+    name: 'Celebration Zone',
     capacity: '5–15 People',
     price: 1000,
     image: '/event%20place.webp',
@@ -154,7 +154,7 @@ const Events = ({ location = 'E3' }) => {
                         {
                             id: `booking-${Date.now()}`,
                             product: `event`,
-                            name: 'Event Booking (Party Zone)',
+                            name: 'Event Booking (Celebration Zone)',
                             price: 1000,
                             quantity: 1,
                             image: selectedRoom?.image,

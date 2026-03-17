@@ -1,14 +1,20 @@
 export const formatTime12h = (timeStr) => {
     if (!timeStr) return '';
+    // If it already has AM/PM, it's already formatted
+    if (timeStr.toUpperCase().includes('AM') || timeStr.toUpperCase().includes('PM')) {
+        return timeStr;
+    }
     try {
-        const [hours, minutes] = timeStr.split(':');
-        const h = parseInt(hours, 10);
-        const m = parseInt(minutes, 10);
+        const parts = timeStr.split(':');
+        if (parts.length < 2) return timeStr;
+
+        const h = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
         if (isNaN(h) || isNaN(m)) return timeStr;
 
         const ampm = h >= 12 ? 'PM' : 'AM';
         const formattedH = h % 12 || 12; // Handle 0 as 12
-        const formattedM = m.toString().padStart(2, '0');
+        const formattedM = m.toString().padStart(2, '0').slice(0, 2);
 
         return `${formattedH}:${formattedM} ${ampm}`;
     } catch (e) {

@@ -87,14 +87,22 @@ const ImageSlider = () => {
 };
 
 const ShowtimeCard = ({ slot, selected, onSelect, formatTime }) => {
-    const isAvailable = slot.status === 'available' && slot.availableDomes > 0;
-    const isBooked = slot.status === 'booked' || slot.status === 'full' || slot.availableDomes === 0;
+    // Make checks case-insensitive and resilient to missing status
+    const status = slot.status?.toLowerCase() || 'available';
+    const isAvailable = (status === 'available' || status === 'open') && (slot.availableDomes > 0 || slot.availableDomes === undefined);
+    const isBooked = (status === 'booked' || status === 'full' || slot.availableDomes === 0);
 
     return (
         <motion.button
             whileHover={isAvailable ? { y: -2, backgroundColor: 'rgba(255,255,255,0.05)' } : {}}
             whileTap={isAvailable ? { scale: 0.98 } : {}}
-            onClick={() => isAvailable && onSelect(slot)}
+            onClick={() => {
+                if (isAvailable) {
+                    console.log("Slot selected:", slot);
+                    onSelect(slot);
+                }
+            }}
+            type="button"
             disabled={!isAvailable}
             className={`flex flex-col items-center justify-center p-4 rounded-xl border transition-all duration-300
                 ${selected
@@ -109,7 +117,7 @@ const ShowtimeCard = ({ slot, selected, onSelect, formatTime }) => {
             <div className="flex flex-col items-center gap-0.5 mt-1">
                 <span className="text-[10px] text-gray-400 font-medium">₹500 / Hour</span>
                 <span className={`text-[9px] font-bold uppercase tracking-wider ${isBooked ? 'text-red-500/60' : 'text-riverside-teal/60'}`}>
-                    {isBooked ? 'Full' : `${slot.availableDomes || 6} Available`}
+                    {isBooked ? 'Full' : `${slot.availableDomes ?? 6} Available`}
                 </span>
             </div>
         </motion.button>
@@ -153,14 +161,15 @@ const DomeBooking = () => {
                     const h = parseInt(s.startTime.split(':')[0]);
                     return h >= 12 && h < 23;
                 }).map(s => {
-                    // If the backend assumes a fixed capacity (e.g. 6), adjust availableDomes 
-                    // based on our new global capacity setting.
-                    const booked = 6 - (s.availableDomes || 6); // Assume backend default was 6
+                    // Normalize available domes
+                    const rawAvailable = s.availableDomes !== undefined ? s.availableDomes : 6;
+                    const booked = 6 - rawAvailable; 
                     return {
                         ...s,
                         availableDomes: Math.max(0, effectiveCapacity - booked)
                     };
                 });
+                console.log("Processed slots:", fetchedSlots);
                 // Ensure slots are sorted by time
                 fetchedSlots.sort((a, b) => a.startTime.localeCompare(b.startTime));
                 setSlots(fetchedSlots);
@@ -436,11 +445,11 @@ const DomeBooking = () => {
                                                 <input
                                                     required
                                                     type="number"
-                                                    min={4 * domeCount}
-                                                    max={6 * domeCount}
+                                                    min={1}
+                                                    max={effectiveCapacity * domeCount}
                                                     value={guestCount}
                                                     onChange={(e) => setGuestCount(e.target.value)}
-                                                    placeholder={`${4 * domeCount}-${6 * domeCount} P`}
+                                                    placeholder={`1-${effectiveCapacity * domeCount} P`}
                                                     className="w-full bg-white/[0.04] border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-xs font-bold focus:border-riverside-teal/50 outline-none transition-all placeholder:text-gray-800"
                                                 />
                                             </div>

@@ -262,23 +262,6 @@ const YourTickets = () => {
             });
         });
 
-        return {
-            ...order,
-            tickets: orderTickets
-        };
-    }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-    const freeRideCount = groupedOrders.reduce((total, order) => {
-        const rewardRides = (order.items || []).filter(item =>
-            item.id === 'reward-free-ride' ||
-            item.stall === 'Rewards' ||
-            (item.name && item.name.toLowerCase().includes('reward'))
-        );
-        return total + rewardRides.reduce((itemTotal, item) => itemTotal + (item.quantity || 1), 0);
-    }, 0);
-
-    // Categorize orders into Rides vs Events
-    const categorizedOrders = groupedOrders.reduce((acc, order) => {
         const isEventOrder = (order.items || []).some(item => {
             const itemName = (item.name || '').toLowerCase();
             return itemName.includes('booking') ||
@@ -293,7 +276,25 @@ const YourTickets = () => {
                 (item.id && item.id.toString().startsWith('booking-'));
         });
 
-        if (isEventOrder) {
+        return {
+            ...order,
+            tickets: orderTickets,
+            isEventOrder
+        };
+    }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    const freeRideCount = groupedOrders.reduce((total, order) => {
+        const rewardRides = (order.items || []).filter(item =>
+            item.id === 'reward-free-ride' ||
+            item.stall === 'Rewards' ||
+            (item.name && item.name.toLowerCase().includes('reward'))
+        );
+        return total + rewardRides.reduce((itemTotal, item) => itemTotal + (item.quantity || 1), 0);
+    }, 0);
+
+    // Categorize orders into Rides vs Events
+    const categorizedOrders = groupedOrders.reduce((acc, order) => {
+        if (order.isEventOrder) {
             acc.events.push(order);
         } else {
             acc.rides.push(order);
@@ -518,7 +519,7 @@ const YourTickets = () => {
                                                                     const ticketId = ticket._id || ticket.uniqueQrId || ticket.id || `${order._id}-${tIdx}`;
                                                                     const ticketName = ticket.item_name || ticket.itemName || ticket.name || 'Ticket';
                                                                     const displayName = ticketName.toLowerCase() === 'glass dome' ? 'Dining Dome' : ticketName;
-                                                                    const qrCode = (ticket.code && ticket.status !== 'inactive') ? ticket.code : '';
+                                                                    const qrCode = ((ticket.code || ticket.uniqueQrId) && ticket.status !== 'inactive') ? (ticket.code || ticket.uniqueQrId) : '';
                                                                     const ticketDetails = ticket.details || ticket.bookingDetails || null;
                                                                     const isDomeTicket = displayName.toLowerCase().includes('dome');
                                                                     const isRideTicket = !isDomeTicket && !displayName.toLowerCase().includes('event') && !displayName.toLowerCase().includes('booking');
@@ -528,7 +529,7 @@ const YourTickets = () => {
                                                                     return (
                                                                         <div key={ticketId + tIdx} className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
                                                                             <div className="w-28 h-28 shrink-0 bg-white p-2 border rounded-xl flex items-center justify-center overflow-visible">
-                                                                                {qrCode || isEventOrder ? (
+                                                                                {qrCode || order.isEventOrder ? (
                                                                                      <div className="flex-shrink-0 flex flex-col items-center justify-center h-full">
                                                                                         <div className="relative">
                                                                                             <img
