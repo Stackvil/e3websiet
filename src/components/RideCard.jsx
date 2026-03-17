@@ -106,7 +106,7 @@ const RideCard = ({ ride }) => {
                             {ride.status === 'closed' ? 'Closed' : 'Offline'}
                         </div>
                     ) : (
-                        <div className="grid grid-cols-2 gap-1.5">
+                        <div className="flex flex-col gap-1.5 md:grid md:grid-cols-2">
                             <button
                                 onClick={handleAddToCart}
                                 className="bg-gray-100 hover:bg-gray-200 text-charcoal-grey py-1.5 rounded-md text-xs font-bold transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-md flex items-center justify-center gap-1 border border-gray-200"
@@ -117,7 +117,7 @@ const RideCard = ({ ride }) => {
                                 onClick={handleBuyNow}
                                 className="py-1.5 rounded-md text-xs font-bold transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-lg flex items-center justify-center gap-1 bg-sunset-orange hover:bg-orange-600 text-white shadow-orange-500/20"
                             >
-                                Buy Ticket <ArrowRight size={12} />
+                                Buy <ArrowRight size={12} />
                             </button>
                         </div>
                     )}
