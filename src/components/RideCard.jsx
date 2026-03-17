@@ -49,8 +49,8 @@ const RideCard = ({ ride }) => {
     };
 
     return (
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl overflow-hidden border border-white/20 hover:bg-white/20 transition-all duration-500 group flex flex-col aspect-[3/4.8] md:aspect-[3/4] w-full shadow-lg hover:shadow-2xl hover:shadow-sunset-orange/20 hover:-translate-y-2">
-            <div className="h-[60%] overflow-hidden relative">
+        <div className="bg-white/10 backdrop-blur-md rounded-2xl overflow-hidden border border-white/20 hover:bg-white/20 transition-all duration-500 group flex flex-col aspect-[3/5.2] md:aspect-[3/4] w-full shadow-lg hover:shadow-2xl hover:shadow-sunset-orange/20 hover:-translate-y-2">
+            <div className="h-[58%] overflow-hidden relative">
                 <img
                     src={displayImage}
                     alt={ride.name || ride.title}
@@ -87,7 +87,7 @@ const RideCard = ({ ride }) => {
                 )}
             </div>
 
-            <div className="p-3 md:p-4 flex flex-col h-[40%] justify-between bg-white">
+            <div className="p-2 md:p-4 flex flex-col h-[42%] justify-between bg-white">
                 <div className="flex flex-col items-center justify-center">
                     <h3 className="text-charcoal-grey font-bold leading-tight text-center text-sm w-full truncate px-2" title={ride.name || ride.title}>
                         {ride.name || ride.title}
@@ -106,7 +106,7 @@ const RideCard = ({ ride }) => {
                             {ride.status === 'closed' ? 'Closed' : 'Offline'}
                         </div>
                     ) : (
-                        <div className="flex flex-col gap-1.5 md:grid md:grid-cols-2">
+                        <div className="grid grid-cols-2 gap-1.5">
                             <button
                                 onClick={handleAddToCart}
                                 className="bg-gray-100 hover:bg-gray-200 text-charcoal-grey py-1.5 rounded-md text-xs font-bold transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-md flex items-center justify-center gap-1 border border-gray-200"

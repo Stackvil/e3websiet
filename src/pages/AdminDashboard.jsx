@@ -30,8 +30,23 @@ const AdminDashboard = () => {
     // Access global store
     const { setUser, user, dineItems, rideItems, setDineItems, setRideItems, isDomeBookingEnabled, setDomeBookingEnabled, domeCapacity, setDomeCapacity } = useStore();
 
-    // Initialize products with cached data from store
-    const [products, setProducts] = useState([...(rideItems || []), ...(dineItems || [])]);
+    // Derived products from global store - single source of truth
+    const products = useMemo(() => {
+        const rides = (rideItems || []).map(r => ({ ...r, category: 'play' }));
+        const dine = (dineItems || []).map(d => ({ ...d, category: 'dine' }));
+        const combined = [...rides, ...dine];
+
+        // Deduplicate using composite key to avoid ID collisions between categories
+        const unique = new Map();
+        combined.forEach(p => {
+            const id = p._id || p.id;
+            if (id) {
+                const compositeKey = `${p.category}-${id}`;
+                unique.set(compositeKey, p);
+            }
+        });
+        return Array.from(unique.values());
+    }, [rideItems, dineItems]);
 
     // E4 state
 
@@ -106,23 +121,14 @@ const AdminDashboard = () => {
 
                 if (e3RidesRes.ok) {
                     const data = await e3RidesRes.json();
-                    const rides = Array.isArray(data) ? data : (data.rides || data.data || []);
+                    const rides = (Array.isArray(data) ? data : (data.rides || data.data || [])).map(r => ({ ...r, category: 'play' }));
                     setRideItems(rides);
-                    // Update products locally too if needed
-                    setProducts(prev => {
-                        const otherCat = prev.filter(p => p.category !== 'play');
-                        return [...rides.map(r => ({ ...r, category: 'play' })), ...otherCat];
-                    });
                 }
 
                 if (e3DineRes.ok) {
                     const data = await e3DineRes.json();
-                    const dine = Array.isArray(data) ? data : (data.dine || data.data || []);
+                    const dine = (Array.isArray(data) ? data : (data.dine || data.data || [])).map(d => ({ ...d, category: 'dine' }));
                     setDineItems(dine);
-                    setProducts(prev => {
-                        const otherCat = prev.filter(p => p.category !== 'dine');
-                        return [...dine.map(d => ({ ...d, category: 'dine' })), ...otherCat];
-                    });
                 }
             } catch (err) { console.error("Products fetch error:", err); }
 
@@ -243,11 +249,11 @@ const AdminDashboard = () => {
                         const txId = (tx._id || '').toString();
                         const bId = (b.id || '').toString();
                         const bBookingId = (b.bookingId || '').toString();
-                        
-                        return bId === txId || 
-                               bBookingId === txId || 
-                               (bBookingId && txId && (bBookingId.includes(txId) || txId.includes(bBookingId))) ||
-                               (b.name?.toLowerCase() === (tx.customer?.name || tx.customerName || tx.user?.name || '').toLowerCase() && 
+
+                        return bId === txId ||
+                            bBookingId === txId ||
+                            (bBookingId && txId && (bBookingId.includes(txId) || txId.includes(bBookingId))) ||
+                            (b.name?.toLowerCase() === (tx.customer?.name || tx.customerName || tx.user?.name || '').toLowerCase() &&
                                 b.date === (item.details?.date || tx.createdAt));
                     });
 
@@ -391,7 +397,11 @@ const AdminDashboard = () => {
             });
 
             if (res.ok) {
-                setProducts(products.filter(p => (p._id || p.id) !== id));
+                if (item.category === 'play') {
+                    setRideItems(rideItems.filter(p => (p._id || p.id) !== id));
+                } else {
+                    setDineItems(dineItems.filter(p => (p._id || p.id) !== id));
+                }
                 alert('Item deleted successfully');
             } else {
                 const errorData = await res.json();
@@ -406,9 +416,10 @@ const AdminDashboard = () => {
     const handleToggleRideStatus = async (ride) => {
         const token = localStorage.getItem('token');
         const newStatus = (ride.status === 'closed' || ride.status === 'off') ? 'on' : 'off';
+        const rideId = ride._id || ride.id;
 
         try {
-            const res = await fetch(`${API_URL}/e3/rides/${ride._id}`, {
+            const res = await fetch(`${API_URL}/e3/rides/${rideId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -421,9 +432,8 @@ const AdminDashboard = () => {
             });
 
             if (res.ok) {
-                const updatedRide = await res.json();
-                setProducts(products.map(p => (p._id || p.id) === (ride._id || ride.id) ? updatedRide : p));
-                setRideItems(rideItems.map(r => (r._id || r.id) === (ride._id || ride.id) ? updatedRide : r));
+                // Instead of trusting PUT response, re-fetch all data to prevent replication
+                await fetchData();
             } else {
                 const errorData = await res.json();
                 throw new Error(errorData.message || 'Failed to update status');
@@ -437,9 +447,10 @@ const AdminDashboard = () => {
     const handleToggleE4RideStatus = async (ride) => {
         const token = localStorage.getItem('token');
         const newStatus = (ride.status === 'closed' || ride.status === 'off') ? 'on' : 'off';
+        const rideId = ride._id || ride.id;
 
         try {
-            const res = await fetch(`${API_URL}/e3/rides/${ride._id}`, {
+            const res = await fetch(`${API_URL}/e3/rides/${rideId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -452,8 +463,8 @@ const AdminDashboard = () => {
             });
 
             if (res.ok) {
-                const updatedRide = await res.json();
-                setE4Products(e4Products.map(p => (p._id || p.id) === (ride._id || ride.id) ? updatedRide : p));
+                // Instead of trusting PUT response, re-fetch all data to prevent replication
+                await fetchData();
             } else {
                 const errorData = await res.json();
                 throw new Error(errorData.message || 'Failed to update status');
@@ -606,15 +617,12 @@ const AdminDashboard = () => {
                 throw new Error(errorData.message || 'Failed to save');
             }
 
-            const savedItem = await res.json();
-            if (editingItem) {
-                setProducts(products.map(p => (p._id || p.id) === (savedItem._id || savedItem.id) ? savedItem : p));
-            } else {
-                setProducts([...products, savedItem]);
-            }
+            // Re-fetch all data to ensure store is completely clean and in sync
+            await fetchData();
+
             setShowModal(false);
-            // Refresh data to be sure
-            fetchData();
+            setEditingItem(null);
+            setFormData(defaultForm);
         } catch (err) {
             console.error(err);
             alert(`Error saving item: ${err.message}`);
@@ -1017,8 +1025,8 @@ const AdminDashboard = () => {
                                                     <td className="px-6 py-4">
                                                         <div className="text-sm font-bold text-charcoal-grey">{booking.name}</div>
                                                         <div className="text-[11px] text-gray-400 font-medium">
-                                                            {booking.mobile && booking.mobile !== 'N/A' 
-                                                                ? (booking.mobile.toString().startsWith('+91') ? booking.mobile : `+91 ${booking.mobile}`) 
+                                                            {booking.mobile && booking.mobile !== 'N/A'
+                                                                ? (booking.mobile.toString().startsWith('+91') ? booking.mobile : `+91 ${booking.mobile}`)
                                                                 : 'Contact N/A'}
                                                         </div>
                                                     </td>
