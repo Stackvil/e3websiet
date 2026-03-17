@@ -1013,7 +1013,7 @@ const AdminDashboard = () => {
                                                 <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Customer</th>
                                                 <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Date & Time</th>
                                                 <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Guests</th>
-                                                <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Actions</th>
+                                                {/* <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Actions</th> */}
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-50">
@@ -1040,7 +1040,7 @@ const AdminDashboard = () => {
                                                             {booking.guests || booking.quantity} PERS
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 flex items-center justify-end gap-3">
+                                                    {/* <td className="px-6 py-4 flex items-center justify-end gap-3">
                                                         <button
                                                             onClick={() => handleDownloadReceipt(booking)}
                                                             className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-200 text-gray-600 hover:text-riverside-teal hover:border-riverside-teal rounded-lg text-xs font-bold transition-all shadow-sm"
@@ -1048,7 +1048,7 @@ const AdminDashboard = () => {
                                                             <Download size={14} />
                                                             Receipt
                                                         </button>
-                                                    </td>
+                                                    </td> */}
                                                 </tr>
                                             ))}
                                             {domeTransactions.length === 0 && (
@@ -1089,7 +1089,7 @@ const AdminDashboard = () => {
                                                 <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Facility</th>
                                                 <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Guests</th>
                                                 <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Date & Time</th>
-                                                <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Actions</th>
+                                                {/* <th className="px-5 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Actions</th> */}
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-50">
@@ -1111,7 +1111,7 @@ const AdminDashboard = () => {
                                                     <td className="px-5 py-3 text-xs text-gray-500 whitespace-nowrap">
                                                         {booking.date} <span className="text-gray-300 mx-1">•</span> {formatTime12h(booking.time)}
                                                     </td>
-                                                    <td className="px-5 py-3 flex items-center justify-end gap-2">
+                                                    {/* <td className="px-5 py-3 flex items-center justify-end gap-2">
                                                         <button
                                                             onClick={() => handleDownloadReceipt(booking)}
                                                             className="px-3 py-1.5 bg-riverside-teal/10 text-riverside-teal hover:bg-riverside-teal hover:text-white rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-riverside-teal/20 hover:border-riverside-teal"
@@ -1127,7 +1127,7 @@ const AdminDashboard = () => {
                                                         >
                                                             <Trash2 className="w-3.5 h-3.5" />
                                                         </button>
-                                                    </td>
+                                                    </td> */}
                                                 </tr>
                                             ))}
                                             {bookings.filter(b => !b.facility?.toLowerCase().includes('dome')).length === 0 && (
