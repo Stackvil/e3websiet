@@ -265,11 +265,11 @@ const DomeBooking = () => {
     );
 
     return (
-        <div className="min-h-screen bg-[#0A0F1C] text-white pt-24 pb-20 font-sans selection:bg-riverside-teal selection:text-white">
+        <div className="min-h-screen bg-[#0A0F1C] text-white pt-20 sm:pt-24 pb-12 sm:pb-20 font-sans selection:bg-riverside-teal selection:text-white">
             <div className="container mx-auto px-6 max-w-7xl">
 
                 {/* Header & Slider Grid */}
-                <div className="grid lg:grid-cols-[1fr_1fr] gap-12 items-center mb-24">
+                <div className="grid lg:grid-cols-[1fr_1fr] gap-12 items-center mb-12 sm:mb-24">
                     <motion.div
                         initial={{ opacity: 0, x: -30 }}
                         animate={{ opacity: 1, x: 0 }}
@@ -279,29 +279,29 @@ const DomeBooking = () => {
                             <Star size={14} fill="currentColor" />
                             <span>Professional Entertainment</span>
                         </div>
-                        <h1 className="text-5xl md:text-7xl font-heading font-black tracking-tighter leading-[1.1]">
+                        <h1 className="text-3xl sm:text-5xl md:text-7xl font-heading font-black tracking-tighter leading-[1.1]">
                             Dining<br />
                             <span className="text-gray-600">Domes @ E3.</span>
                         </h1>
                         <p className="text-gray-400 max-w-xl text-lg leading-relaxed">
                             Experience luxury in your own climate-controlled dome right here at Ethree Food Court. Perfect for intimate dining for <span className="text-white">4-6 guests</span>, watching shows on a TV screen, and enjoying premium AC comfort.
                         </p>
-                        <div className="flex gap-10">
+                        <div className="grid grid-cols-2 gap-y-6 gap-x-4 md:flex md:gap-10">
                             <div>
                                 <p className="text-2xl font-black text-white">AC</p>
                                 <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">Climate Control</p>
                             </div>
-                            <div className="w-[1px] h-10 bg-white/10" />
+                            <div className="hidden md:block w-[1px] h-10 bg-white/10" />
                             <div>
                                 <p className="text-2xl font-black text-white">TV</p>
                                 <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">Entertainment</p>
                             </div>
-                            <div className="w-[1px] h-10 bg-white/10" />
+                            <div className="hidden md:block w-[1px] h-10 bg-white/10" />
                             <div>
                                 <p className="text-2xl font-black text-white uppercase italic">Dine</p>
                                 <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">Dining Domes</p>
                             </div>
-                            <div className="w-[1px] h-10 bg-white/10" />
+                            <div className="hidden md:block w-[1px] h-10 bg-white/10" />
                             <div>
                                 <p className="text-2xl font-black text-white">4-6</p>
                                 <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">Guests Capacity</p>
@@ -318,7 +318,7 @@ const DomeBooking = () => {
                     </motion.div>
                 </div>
 
-                <div className="grid lg:grid-cols-[1.2fr_1fr] gap-16 items-start">
+                <div className="grid lg:grid-cols-[1.2fr_1fr] gap-10 md:gap-16 items-start">
 
                     {/* Left: Interactive Controls */}
                     <div className="space-y-10">
@@ -326,7 +326,7 @@ const DomeBooking = () => {
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                className="bg-white/[0.03] border border-white/10 rounded-[3rem] p-12 text-center space-y-6"
+                                className="bg-white/[0.03] border border-white/10 rounded-3xl md:rounded-[3rem] p-6 sm:p-12 text-center space-y-6"
                             >
                                 <div className="w-20 h-20 bg-riverside-teal/10 rounded-full flex items-center justify-center mx-auto mb-6">
                                     <Clock className="text-riverside-teal animate-pulse" size={40} />
@@ -343,7 +343,7 @@ const DomeBooking = () => {
                         ) : (
                             <>
                                 {/* 1. Select Date */}
-                                <div className="bg-white/[0.02] border border-white/5 rounded-[2.5rem] p-10 space-y-8">
+                                <div className="bg-white/[0.02] border border-white/5 rounded-3xl md:rounded-[2.5rem] p-6 sm:p-10 space-y-8">
                                     <div className="flex items-center justify-between">
                                         <h3 className="text-xl font-bold flex items-center gap-3">
                                             <Calendar className="text-riverside-teal" size={24} />
@@ -360,7 +360,7 @@ const DomeBooking = () => {
                                 </div>
 
                                 {/* 2. Select Show Time */}
-                                <div className="bg-white/[0.02] border border-white/5 rounded-[2.5rem] p-10 space-y-8">
+                                <div className="bg-white/[0.02] border border-white/5 rounded-3xl md:rounded-[2.5rem] p-6 sm:p-10 space-y-8">
                                     <div className="flex items-center justify-between">
                                         <h3 className="text-xl font-bold flex items-center gap-3">
                                             <Clock className="text-riverside-teal" size={24} />
@@ -407,7 +407,7 @@ const DomeBooking = () => {
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="bg-white/[0.03] border border-white/10 rounded-[3rem] p-10 xl:p-14 space-y-10 shadow-3xl relative overflow-hidden"
+                            className="bg-white/[0.03] border border-white/10 rounded-3xl md:rounded-[3rem] p-6 sm:p-10 xl:p-14 space-y-10 shadow-3xl relative overflow-hidden"
                         >
                             <h3 className="text-2xl font-black border-b border-white/5 pb-6 italic">Secure Booking</h3>
 
@@ -499,7 +499,7 @@ const DomeBooking = () => {
                                 </div>
 
                                 <div className="space-y-6 pt-4">
-                                    <div className="p-8 rounded-[2rem] bg-black/40 border border-white/5 space-y-4">
+                                    <div className="p-5 sm:p-8 rounded-2xl sm:rounded-[2rem] bg-black/40 border border-white/5 space-y-4">
                                         <div className="flex justify-between items-center text-sm font-bold">
                                             <span className="text-gray-500 uppercase tracking-widest text-[10px]">Session</span>
                                             <span className="text-white">

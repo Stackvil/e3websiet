@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence, useSpring, useTransform } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../store/useStore';
-import { LayoutDashboard, Calendar, Users, Utensils, Power, Gamepad2, Ticket, Package, X, RefreshCw, Download, Trash2, User, LogOut, Search, Menu } from 'lucide-react';
+import { LayoutDashboard, Calendar, Users, Utensils, Power, Gamepad2, Ticket, Package, X, RefreshCw, Download, Trash2, User, LogOut, Search, Menu, Home } from 'lucide-react';
 import jsPDF from 'jspdf';
 import * as XLSX from 'xlsx';
 import { formatTime12h } from '../utils/timeUtils';
@@ -873,6 +873,13 @@ const AdminDashboard = () => {
                                 <span className="hidden sm:inline">Refresh</span>
                             </button>
                         )}
+                        <button
+                            onClick={() => navigate('/')}
+                            className="flex items-center gap-2 text-xs text-charcoal-grey hover:text-riverside-teal font-bold transition-colors bg-white px-3 py-2.5 rounded-xl border border-gray-100 shadow-sm"
+                        >
+                            <Home size={18} className="text-riverside-teal" />
+                            <span className="hidden sm:inline">Home Page</span>
+                        </button>
                         <button
                             onClick={handleLogout}
                             className="p-2.5 bg-red-50 text-red-500 hover:bg-red-100 transition-colors rounded-xl flex items-center gap-2 font-bold text-xs"

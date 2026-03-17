@@ -1,4 +1,5 @@
 import { API_URL } from '../config/api';
+import useStore from '../store/useStore';
 
 /**
  * A wrapper around the native fetch API that automatically handles attaching the access token
@@ -56,17 +57,15 @@ export const fetchWithAuth = async (url, options = {}) => {
                     // 3. Retry original request
                     response = await fetch(url, config);
                 }
-            } else {
-                // Refresh failed completely (e.g. refresh token expired)
                 console.error("Refresh token failed or expired.");
+                useStore.getState().setUser(null);
                 localStorage.removeItem('token');
                 localStorage.removeItem('refreshToken');
                 localStorage.removeItem('user');
                 
-                // Forcibly redirect to login if session is dead on admin pages
-                if (window.location.pathname.startsWith('/admin')) {
-                    window.location.href = '/login';
-                }
+                // We don't force a redirect here to avoid infinite loops during hydration.
+                // The components (AdminDashboard/Scanner) will handle the redirect 
+                // when they see the user is null.
             }
         } catch (err) {
             console.error('Failed to refresh token during fetchWithAuth:', err);

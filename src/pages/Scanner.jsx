@@ -20,7 +20,11 @@ const Scanner = () => {
     // Redirect non-employees back
     useEffect(() => {
         if (!user) {
-            navigate('/login');
+            // Wait for session restoration if necessary
+            const localUser = localStorage.getItem('user');
+            if (!localUser) {
+                navigate('/login');
+            }
         } else if (user.role !== 'employee' && user.role !== 'admin') {
             navigate('/');
         }
