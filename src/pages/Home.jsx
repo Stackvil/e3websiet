@@ -4,6 +4,7 @@ import { ShoppingCart, Play, Zap, Utensils, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useStore from '../store/useStore';
 import { API_URL } from '../config/api';
+import SEO from '../components/SEO';
 
 import RideCard from '../components/RideCard';
 import RideSkeleton from '../components/RideSkeleton';
@@ -43,6 +44,8 @@ const Home = () => {
 
     return (
         <div className="flex flex-col">
+            <SEO title="Home - Ethree Food Court & Play Zone in Vijayawada" />
+            
             {/* Hero Section */}
             <section className="relative h-auto bg-charcoal-grey">
                 {/* Parallax Background Placeholder */}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, ParkingCircle, Bus, Info, Send } from 'lucide-react';
 import { motion } from 'framer-motion';
+import SEO from '../components/SEO';
 
 const Contact = () => {
     const [formData, setFormData] = useState({
@@ -24,6 +25,7 @@ const Contact = () => {
 
     return (
         <div className="bg-creamy-white min-h-screen pt-24 pb-12">
+            <SEO title="Contact Us - Ethree Food Court" description="Get in touch with Ethree Food Court. Find our location, contact details, and working hours in Vijayawada." url="https://ethree.in/contact" />
             <div className="container mx-auto px-6">
 
                 {/* Contact Header */}

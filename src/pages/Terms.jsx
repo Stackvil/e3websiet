@@ -4,6 +4,7 @@ import {
     Book, UserCheck, Scale, Lock, CreditCard, FileText, Ban, Copyright, 
     Shield, AlertTriangle, RotateCcw, Globe, Power, Gavel, Building, Mail, Phone 
 } from 'lucide-react';
+import SEO from '../components/SEO';
 
 const FadeIn = ({ children, delay = 0 }) => (
     <motion.div
@@ -31,6 +32,8 @@ const SectionCard = ({ icon: Icon, title, children, className = "" }) => (
 
 const Terms = () => {
     return (
+        <>
+        <SEO title="Terms & Conditions - Ethree Food Court" description="Read our Terms and Conditions of service to understand your rights and responsibilities when using Ethree Food Court." url="https://ethree.in/terms" />
         <div className="container mx-auto px-4 md:px-8 py-24 max-w-4xl min-h-screen">
             <div className="text-center mb-12">
                 <h1 className="text-3xl md:text-5xl font-black font-heading text-charcoal-grey">Terms & Conditions</h1>
@@ -188,6 +191,7 @@ const Terms = () => {
                 </div>
             </div>
         </div>
+        </>
     );
 };
 

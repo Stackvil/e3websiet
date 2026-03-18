@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
 import Dine from './pages/Dine';
@@ -69,31 +70,33 @@ function App() {
     }, []);
 
     return (
-        <Router>
-            <EmployeeRoute>
-                <Layout>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/dine" element={<Dine />} />
-                        <Route path="/play" element={<Play />} />
-                        <Route path="/events" element={<Events />} />
-                        <Route path="/dome-booking" element={<DomeBooking />} />
-                        <Route path="/contact" element={<Contact />} />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/admin" element={<AdminDashboard />} />
-                        <Route path="/tickets" element={<YourTickets />} />
-                        <Route path="/success" element={<Success />} />
-                        <Route path="/failed" element={<Failed />} />
-                        <Route path="/profile" element={<Profile />} />
-                        <Route path="/scanner" element={<Scanner />} />
-                        <Route path="/about" element={<About />} />
-                        <Route path="/privacy" element={<Privacy />} />
-                        <Route path="/terms" element={<Terms />} />
-                    </Routes>
-                </Layout>
-            </EmployeeRoute>
-            <ConsentBanner />
-        </Router>
+        <HelmetProvider>
+            <Router>
+                <EmployeeRoute>
+                    <Layout>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/dine" element={<Dine />} />
+                            <Route path="/play" element={<Play />} />
+                            <Route path="/events" element={<Events />} />
+                            <Route path="/dome-booking" element={<DomeBooking />} />
+                            <Route path="/contact" element={<Contact />} />
+                            <Route path="/login" element={<Login />} />
+                            <Route path="/admin" element={<AdminDashboard />} />
+                            <Route path="/tickets" element={<YourTickets />} />
+                            <Route path="/success" element={<Success />} />
+                            <Route path="/failed" element={<Failed />} />
+                            <Route path="/profile" element={<Profile />} />
+                            <Route path="/scanner" element={<Scanner />} />
+                            <Route path="/about" element={<About />} />
+                            <Route path="/privacy" element={<Privacy />} />
+                            <Route path="/terms" element={<Terms />} />
+                        </Routes>
+                    </Layout>
+                </EmployeeRoute>
+                <ConsentBanner />
+            </Router>
+        </HelmetProvider>
     );
 }
 

@@ -5,6 +5,7 @@ import useStore from '../store/useStore';
 import { useNavigate } from 'react-router-dom';
 import { API_URL } from '../config/api';
 import { formatTime12h } from '../utils/timeUtils';
+import SEO from '../components/SEO';
 
 // ── Components ──────────────────────────────────────────────────────────────
 
@@ -275,6 +276,7 @@ const DomeBooking = () => {
 
     return (
         <div className="min-h-screen bg-[#0A0F1C] text-white pt-20 sm:pt-24 pb-12 sm:pb-20 font-sans selection:bg-riverside-teal selection:text-white">
+            <SEO title="Dining Domes Booking - Ethree Food Court" description="Book a private, climate-controlled Dining Dome at Ethree Food Court. Perfect for intimate dining for 4-6 guests with premium AC comfort." url="https://ethree.in/dome-booking" />
             <div className="container mx-auto px-6 max-w-7xl">
 
                 {/* Header & Slider Grid */}

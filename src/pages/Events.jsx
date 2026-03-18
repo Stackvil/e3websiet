@@ -5,6 +5,7 @@ import useStore from '../store/useStore';
 import { useNavigate } from 'react-router-dom';
 import { API_URL } from '../config/api';
 import { formatTime12h } from '../utils/timeUtils';
+import SEO from '../components/SEO';
 
 const EVENT_SPACE = {
     id: 1,
@@ -224,6 +225,7 @@ const Events = ({ location = 'E3' }) => {
 
     return (
         <div className="bg-creamy-white min-h-screen pt-24 pb-16">
+            <SEO title="Events & Celebration Zone - Ethree Food Court" description="Host your special moments at Ethree Food Court. Book our versatile open space for birthdays and casual parties." url="https://ethree.in/events" />
             <div className="container mx-auto px-6 max-w-7xl">
                 <div className="grid lg:grid-cols-2 gap-14 items-start">
 

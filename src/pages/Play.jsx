@@ -4,6 +4,7 @@ import { Ticket, Users, Zap, Trophy, Filter, ArrowRight } from 'lucide-react';
 import useStore from '../store/useStore';
 // import localProducts from '../data/products.json';
 import { API_URL } from '../config/api';
+import SEO from '../components/SEO';
 
 const ComboSlideshow = ({ images, name }) => {
     const [index, setIndex] = useState(0);
@@ -97,6 +98,7 @@ const Play = () => {
 
     return (
         <div className="bg-creamy-white min-h-screen pt-24 pb-12">
+            <SEO title="Play & Entertain - Ethree Play Zone" description="Experience the thrill at Ethree Play Zone. From bumping cars to indoor cricket, we offer state-of-the-art recreation for all ages." url="https://ethree.in/play" />
             <div className="container mx-auto px-6 font-body">
                 {/* Play Header */}
                 <section className="bg-riverside-teal text-white p-12 rounded-[3rem] mb-12 relative overflow-hidden">

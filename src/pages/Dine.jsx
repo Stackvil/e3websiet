@@ -5,6 +5,7 @@ import useStore from '../store/useStore';
 // import localProducts from '../data/products.json';
 import { API_URL } from '../config/api';
 import DineSkeleton from '../components/DineSkeleton';
+import SEO from '../components/SEO';
 
 // Map stall names to their menu images in public/menus
 const menuImages = {
@@ -141,6 +142,7 @@ const Dine = () => {
 
     return (
         <div className="bg-creamy-white min-h-screen pt-16 pb-12">
+            <SEO title="Dine - Ethree Food Court Stalls & Menus" description="Explore the diverse food stalls at Ethree Food Court. View menus from Darbar Mandi, The Food Jail, Punjabi Tadka, and more." url="https://ethree.in/dine" />
             <div className="container mx-auto px-6">
                 {/* Header & Search */}
                 <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">

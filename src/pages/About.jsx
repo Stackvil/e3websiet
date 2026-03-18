@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Building, Store, Users } from 'lucide-react';
+import SEO from '../components/SEO';
 
 const FadeIn = ({ children, delay = 0 }) => (
     <motion.div
@@ -28,6 +29,8 @@ const SectionCard = ({ icon: Icon, title, children, className = "" }) => (
 
 const About = () => {
     return (
+        <>
+        <SEO title="About Us - Ethree Food Court" description="Learn about Ethree's journey, our founder's vision, and what makes us a premier destination for food and entertainment." url="https://ethree.in/about" />
         <div className="container mx-auto px-4 md:px-8 py-24 max-w-4xl min-h-screen">
             <div className="text-center mb-12">
                 <h1 className="text-3xl md:text-5xl font-black font-heading text-charcoal-grey">About Us</h1>
@@ -93,6 +96,7 @@ const About = () => {
                 </div>
             </div>
         </div>
+        </>
     );
 };
 
