@@ -14,6 +14,9 @@ import Success from './pages/Success';
 import Failed from './pages/Failed';
 import Profile from './pages/Profile';
 import Scanner from './pages/Scanner';
+import About from './pages/About';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import ConsentBanner from './components/ConsentBanner';
 import { API_URL } from './config/api';
 import useStore from './store/useStore';
@@ -83,6 +86,9 @@ function App() {
                         <Route path="/failed" element={<Failed />} />
                         <Route path="/profile" element={<Profile />} />
                         <Route path="/scanner" element={<Scanner />} />
+                        <Route path="/about" element={<About />} />
+                        <Route path="/privacy" element={<Privacy />} />
+                        <Route path="/terms" element={<Terms />} />
                     </Routes>
                 </Layout>
             </EmployeeRoute>
