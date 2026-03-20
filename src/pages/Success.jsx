@@ -13,7 +13,7 @@ import { isTicketExpired, formatTime12h } from '../utils/timeUtils';
 const Success = () => {
     const [searchParams] = useSearchParams();
     const orderId = searchParams.get('orderId');
-    const { clearCart, addTicket, tickets, closeCart, user } = useStore();
+    const { clearCart, closeCart, user } = useStore();
     const [orderData, setOrderData] = useState(null);
     const [bookedItems, setBookedItems] = useState([]);
     const [showInvoice, setShowInvoice] = useState(false);
@@ -28,46 +28,17 @@ const Success = () => {
                 if (result.success) {
                     const order = result.order;
                     setOrderData(order);
-                    const items = order.items || [];
-                    const existingTickets = tickets.filter(t => t.id.startsWith(orderId) || t.id.includes(orderId));
-                    if (existingTickets.length === 0) {
-                        const generatedTickets = [];
-                        items.filter(item => {
-                            const itemName = (item.name || '').toLowerCase();
-                            return !itemName.includes('gst') && item.id !== 'tax-gst';
-                        }).forEach(item => {
-                            const isCombo = item.isCombo || (item.name && item.name.toLowerCase().includes('combo'));
-                            const rideCount = item.rideCount || (isCombo ? 5 : 1);
-
-                            for (let i = 0; i < item.quantity; i++) {
-                                for (let r = 0; r < rideCount; r++) {
-                                    const ticketId = `${orderId}-${generatedTickets.length + 1}`;
-                                    const newTicket = {
-                                        id: ticketId,
-                                        date: order.createdAt || new Date().toISOString(),
-                                        items: [{
-                                            ...item,
-                                            quantity: 1,
-                                            displayComboIndex: rideCount > 1 ? r + 1 : null,
-                                            totalComboRides: rideCount > 1 ? rideCount : null
-                                        }],
-                                        total: item.price / rideCount, // Distribute price if it's a combo
-                                        userMobile: order.phone
-                                    };
-                                    addTicket(newTicket);
-                                    generatedTickets.push(newTicket);
-                                }
-                            }
-                        });
-                        setBookedItems(generatedTickets.flatMap(t => t.items));
-                    } else {
-                        setBookedItems(existingTickets.flatMap(t => t.items));
-                    }
+                    setBookedItems(order.items || []);
                     processedRef.current = true;
                     clearCart();
+                } else {
+                    // If backend says success is false, redirect to failed page
+                    window.location.href = `/failed?orderId=${orderId}`;
                 }
             } catch (error) {
                 console.error('Error fetching order:', error);
+                // On network error or server error, it's safer to redirect to failed if we can't confirm success
+                window.location.href = `/failed?orderId=${orderId}`;
             }
         };
         fetchOrder();

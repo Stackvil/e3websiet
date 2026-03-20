@@ -184,6 +184,26 @@ const AdminDashboard = () => {
                 if (dashRes.ok) setDashboardStats(await dashRes.json());
             } catch (err) { console.error("Dashboard Stats error:", err); }
 
+            // 9. Analytics Trends (New)
+            try {
+                const trendsRes = await fetch(`${API_URL}/analytics/trends`, { headers });
+                if (trendsRes.ok) {
+                    const trendsData = await trendsRes.json();
+                    
+                    // Map API response to frontend expectations
+                    // API: { label, date, revenue, orders } 
+                    // Frontend: { date (YYYY-MM-DD), total, count }
+                    const mappedTrends = (trendsData || []).map(item => ({
+                        date: item.date ? item.date.split('T')[0] : '', // Extract YYYY-MM-DD
+                        total: Number(item.revenue) || 0,
+                        count: Number(item.orders) || 0,
+                        label: item.label
+                    }));
+
+                    setDailySales(prev => ({ ...prev, history: mappedTrends }));
+                }
+            } catch (err) { console.error("Trends fetch error:", err); }
+
         } catch (globalErr) {
             console.error("Global Fetch Error:", globalErr);
             setFetchError("Failed to sync some dashboard data.");
@@ -677,8 +697,8 @@ const AdminDashboard = () => {
         const token = localStorage.getItem('token');
         const isEditing = !!editingItem;
         const endpoint = isEditing
-            ? `${API_URL}/employees/E3/${editingItem._id || editingItem.id}`
-            : `${API_URL}/employees/E3`;
+            ? `${API_URL}/employees/e3/${editingItem._id || editingItem.id}`
+            : `${API_URL}/employees/e3`;
 
         try {
             const res = await fetch(endpoint, {
@@ -719,7 +739,7 @@ const AdminDashboard = () => {
         if (!window.confirm('Are you sure you want to remove this employee?')) return;
         const token = localStorage.getItem('token');
         try {
-            const res = await fetch(`${API_URL}/employees/E3/${id}`, {
+            const res = await fetch(`${API_URL}/employees/e3/${id}`, {
                 method: 'DELETE',
                 headers: { 'x-auth-token': token }
             });
@@ -1402,41 +1422,112 @@ const AdminDashboard = () => {
 
                                     {/* 14-Day Bar Chart */}
                                     <div className="md:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest mb-3">Last 14 Days</p>
+                                        <div className="flex justify-between items-center mb-4">
+                                            <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Revenue Trend (Last 14 Days)</p>
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-2 h-2 rounded-full bg-riverside-teal shadow-[0_0_8px_rgba(0,128,128,0.4)]"></div>
+                                                <span className="text-[10px] text-gray-400 uppercase font-bold">Today</span>
+                                            </div>
+                                        </div>
                                         {(() => {
                                             const hist = dailySales.history || [];
                                             const maxVal = Math.max(...hist.map(d => d.total), 1);
+                                            
+                                            // Calculate points for the line graph
+                                            const points = hist.map((day, i) => ({
+                                                x: (i / Math.max(hist.length - 1, 1)) * 100,
+                                                y: 100 - (day.total / maxVal) * 80 - 10 // 10% padding top/bottom
+                                            }));
+
+                                            const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+                                            const areaD = `${pathD} L 100 100 L 0 100 Z`;
+
                                             return (
-                                                <div className="flex items-end gap-1 h-24">
-                                                    {hist.map((day, i) => {
-                                                        const isToday = day.date === new Date().toLocaleDateString('en-CA');
-                                                        const heightPct = Math.max((day.total / maxVal) * 100, day.total > 0 ? 8 : 2);
-                                                        const label = new Date(day.date + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
-                                                        return (
-                                                            <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
-                                                                {/* Tooltip */}
-                                                                <div className="absolute bottom-full mb-1 hidden group-hover:flex flex-col items-center z-10 pointer-events-none">
-                                                                    <div className="bg-charcoal-grey text-white text-[10px] font-bold rounded-md px-2 py-1 whitespace-nowrap shadow-lg">
-                                                                        ₹{day.total.toLocaleString('en-IN')}<br />{day.count} orders
+                                                <div className="relative h-32 mt-2 mb-6">
+                                                    {/* Background Grid Lines */}
+                                                    <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-10">
+                                                        <div className="w-full border-t border-gray-400"></div>
+                                                        <div className="w-full border-t border-gray-400"></div>
+                                                        <div className="w-full border-t border-gray-400"></div>
+                                                        <div className="w-full border-t border-gray-400"></div>
+                                                    </div>
+
+                                                    <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                                        <defs>
+                                                            <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                                                                <stop offset="0%" stopColor="#0D9488" stopOpacity="0.3" />
+                                                                <stop offset="100%" stopColor="#0D9488" stopOpacity="0" />
+                                                            </linearGradient>
+                                                        </defs>
+                                                        
+                                                        {/* Shaded Area */}
+                                                        <motion.path
+                                                            d={areaD}
+                                                            fill="url(#areaGradient)"
+                                                            initial={{ opacity: 0 }}
+                                                            animate={{ opacity: 1 }}
+                                                            transition={{ duration: 1 }}
+                                                        />
+                                                        
+                                                        {/* Main Line */}
+                                                        <motion.path
+                                                            d={pathD}
+                                                            fill="none"
+                                                            stroke="#0D9488"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            initial={{ pathLength: 0 }}
+                                                            animate={{ pathLength: 1 }}
+                                                            transition={{ duration: 1.5, ease: "easeInOut" }}
+                                                        />
+                                                    </svg>
+
+                                                    {/* Points and Tooltips */}
+                                                    <div className="absolute inset-0 flex justify-between">
+                                                        {hist.map((day, i) => {
+                                                            const isToday = day.date === new Date().toLocaleDateString('en-CA');
+                                                            const label = new Date(day.date + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+                                                            const point = points[i];
+                                                            
+                                                            return (
+                                                                <div key={i} className="relative flex-1 group">
+                                                                    {/* Interactive Trigger Area */}
+                                                                    <div className="absolute inset-0 flex items-center justify-center cursor-pointer group">
+                                                                        {/* The Marker Dot */}
+                                                                        <motion.div
+                                                                            initial={{ scale: 0 }}
+                                                                            animate={{ scale: 1 }}
+                                                                            transition={{ delay: 0.5 + i * 0.05 }}
+                                                                            className={`absolute w-2 h-2 rounded-full border-2 transition-all duration-200 group-hover:scale-[2] group-hover:border-4 z-20 ${
+                                                                                isToday 
+                                                                                    ? 'bg-riverside-teal border-white shadow-[0_0_12px_rgba(0,128,128,0.6)]' 
+                                                                                    : 'bg-white border-riverside-teal'
+                                                                            }`}
+                                                                            style={{ top: `${point.y}%`, left: '50%', transform: 'translate(-50%, -50%)' }}
+                                                                        />
+                                                                        
+                                                                        {/* Tooltip */}
+                                                                        <div className="absolute bottom-full mb-4 hidden group-hover:flex flex-col items-center z-30 pointer-events-none" style={{ bottom: `${100 - point.y}%`, left: '50%', transform: 'translateX(-50%)' }}>
+                                                                            <div className="bg-white text-charcoal-grey border border-gray-100 text-[10px] font-bold rounded-xl px-3 py-2 whitespace-nowrap shadow-2xl ring-1 ring-black/5">
+                                                                                <p className="text-gray-400 text-[8px] mb-0.5 uppercase tracking-tighter">{label}</p>
+                                                                                <p className="text-riverside-teal text-xs font-black">₹{day.total.toLocaleString('en-IN')}</p>
+                                                                                <p className="text-gray-400 text-[8px] font-medium">{day.count} Orders</p>
+                                                                            </div>
+                                                                            <div className="w-2 h-2 bg-white border-r border-b border-gray-100 rotate-45 -mt-1 shadow-sm"></div>
+                                                                        </div>
                                                                     </div>
-                                                                    <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-charcoal-grey" />
+                                                                    
+                                                                    {/* X-Axis Label */}
+                                                                    <div className="absolute top-[100%] mt-2 left-0 right-0 flex justify-center">
+                                                                        <p className={`text-[8px] font-bold tracking-tighter ${isToday ? 'text-riverside-teal underline decoration-2 underline-offset-4' : 'text-gray-400'}`}>
+                                                                            {isToday ? 'TODAY' : label.split(' ')[0]}
+                                                                        </p>
+                                                                    </div>
                                                                 </div>
-                                                                <div
-                                                                    className={`w-full rounded-t-sm transition-all ${isToday
-                                                                        ? 'bg-riverside-teal'
-                                                                        : day.total > 0
-                                                                            ? 'bg-sunset-orange/70 group-hover:bg-sunset-orange'
-                                                                            : 'bg-gray-100'
-                                                                        }`}
-                                                                    style={{ height: `${heightPct}%` }}
-                                                                />
-                                                                <p className={`text-[8px] font-bold rotate-0 leading-none ${isToday ? 'text-riverside-teal' : 'text-gray-400'
-                                                                    }`}>
-                                                                    {isToday ? 'Today' : label.split(' ')[0]}
-                                                                </p>
-                                                            </div>
-                                                        );
-                                                    })}
+                                                            );
+                                                        })}
+                                                    </div>
                                                 </div>
                                             );
                                         })()}
