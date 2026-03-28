@@ -44,3 +44,9 @@ ethree-cb6f8-firebase-adminsdk-fbsvc-2b153eee19.*
 .env.production.local
 
 ethree/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
