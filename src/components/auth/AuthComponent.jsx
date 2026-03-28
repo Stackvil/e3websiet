@@ -119,7 +119,6 @@ const AuthComponent = ({ onClose, onSuccess, initialLocation = 'E3' }) => {
             const res = await fetch(`${API_URL}/auth/verify-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
                 body: JSON.stringify({ mobile, otp: otpToVerify })  // location now comes from OTP record
             });
             const data = await res.json();

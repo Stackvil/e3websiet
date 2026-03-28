@@ -37,8 +37,8 @@ const Scanner = () => {
             // Configuration for the scanner
             html5QrcodeScanner = new Html5QrcodeScanner(
                 "qr-reader",
-                { 
-                    fps: 10, 
+                {
+                    fps: 10,
                     qrbox: { width: 250, height: 250 },
                     supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA]
                 },
@@ -56,7 +56,7 @@ const Scanner = () => {
                 });
             }
         };
-    }, [isScanning, scanResult]);    const [timerId, setTimerId] = useState(null);
+    }, [isScanning, scanResult]); const [timerId, setTimerId] = useState(null);
     const [cameraInactive, setCameraInactive] = useState(false);
 
     // Auto-timeout for camera after 4 minutes
@@ -88,7 +88,7 @@ const Scanner = () => {
         setIsScanning(false);
         setScanResult(decodedText);
         setProcessStatus('processing');
-        
+
         // Clear scanner UI
         if (scannerRef.current) {
             scannerRef.current.clear();
@@ -120,7 +120,7 @@ const Scanner = () => {
                 // Normalize the response structure
                 // The API might return { order: {...} } or { ticket: { order: {...} } } or { ticket: {...} }
                 const rawData = data.order || data.ticket?.order || data.ticket || data;
-                
+
                 // Aggressive normalization for UI display
                 const normalized = {
                     ...rawData,
@@ -146,7 +146,7 @@ const Scanner = () => {
 
     const handleConfirm = async () => {
         setProcessStatus('processing');
-        
+
         try {
             const token = localStorage.getItem('token');
             const res = await fetch(`${API_URL}/tickets/verify`, {
@@ -155,7 +155,7 @@ const Scanner = () => {
                     'Content-Type': 'application/json',
                     'x-auth-token': token
                 },
-                body: JSON.stringify({ 
+                body: JSON.stringify({
                     code: scanResult,
                     location: 'E3'
                 })
@@ -194,7 +194,7 @@ const Scanner = () => {
         try {
             await fetch(`${API_URL}/auth/logout`, {
                 method: 'POST',
-                credentials: 'include'
+                // credentials: 'include'
             });
         } catch (e) {
             console.error("Logout failed", e);
@@ -220,7 +220,7 @@ const Scanner = () => {
                     <div className="hidden sm:block text-sm text-gray-500 font-bold">
                         {user.name || user.mobile}
                     </div>
-                    <button 
+                    <button
                         onClick={handleLogout}
                         className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors flex items-center gap-2 text-sm font-bold"
                     >
@@ -232,7 +232,7 @@ const Scanner = () => {
 
             {/* Main Content */}
             <div className="flex-1 flex flex-col items-center justify-center max-w-lg mx-auto w-full mt-8">
-                <motion.div 
+                <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="bg-white rounded-3xl shadow-lg w-full p-6 text-center border overflow-hidden"
@@ -250,7 +250,7 @@ const Scanner = () => {
                                         <Clock size={48} className="text-gray-400 mb-4" />
                                         <p className="font-bold">Camera Inactive</p>
                                         <p className="text-xs text-gray-400">Stopping to save battery (4 min limit)</p>
-                                        <button 
+                                        <button
                                             onClick={() => { setCameraInactive(false); setIsScanning(true); }}
                                             className="mt-4 bg-riverside-teal px-6 py-2 rounded-xl font-bold text-sm"
                                         >
@@ -280,7 +280,7 @@ const Scanner = () => {
                                                 <CheckCircle2 size={24} />
                                                 Ticket Scanned
                                             </h3>
-                                            
+
                                             <div className="space-y-4">
                                                 <div className="flex justify-between border-b border-gray-100 pb-2">
                                                     <span className="text-gray-500 text-sm font-bold uppercase tracking-wider">Order ID</span>
@@ -288,14 +288,14 @@ const Scanner = () => {
                                                         #{scannedData.orderId?.toString().toUpperCase() || 'N/A'}
                                                     </span>
                                                 </div>
-                                                
+
                                                 <div className="flex justify-between border-b border-gray-100 pb-2">
                                                     <span className="text-gray-500 text-sm font-bold uppercase tracking-wider">Customer</span>
                                                     <span className="font-bold text-charcoal-grey">
                                                         {scannedData.customerName || 'Guest'}
                                                     </span>
                                                 </div>
-    
+
                                                 <div className="flex justify-between border-b border-gray-100 pb-2">
                                                     <span className="text-gray-500 text-sm font-bold uppercase tracking-wider">Mobile</span>
                                                     <span className="font-bold text-charcoal-grey">
@@ -310,7 +310,7 @@ const Scanner = () => {
                                                 )}
                                             </div>
                                         </div>
-    
+
                                         <div className="mb-6 px-2">
                                             <h4 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-3">Order Items</h4>
                                             <div className="space-y-3">
@@ -365,7 +365,7 @@ const Scanner = () => {
                                                 )}
                                             </div>
                                         </div>
-    
+
                                         <div className="flex gap-3">
                                             <button
                                                 onClick={handleReset}
@@ -389,7 +389,7 @@ const Scanner = () => {
                                     <CheckCircle2 size={64} className="text-green-500 mb-4" />
                                     <h3 className="text-3xl font-black text-green-600 mb-2">Success!</h3>
                                     <p className="text-gray-600 font-bold mb-6">{scanError}</p>
-                                    
+
                                     <div className="bg-gray-50 rounded-2xl p-4 w-full border border-dashed border-gray-200">
                                         <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-2">Verified Code</p>
                                         <p className="text-xs text-charcoal-grey font-mono break-all">{scanResult}</p>
@@ -402,7 +402,7 @@ const Scanner = () => {
                                     <XCircle size={64} className="text-red-500 mb-4" />
                                     <h3 className="text-3xl font-black text-red-600 mb-2">Scan Failed</h3>
                                     <p className="text-gray-600 font-bold mb-6">{scanError}</p>
-                                    
+
                                     <div className="bg-red-50 rounded-2xl p-4 w-full border border-red-100">
                                         <p className="text-[10px] text-red-400 font-black uppercase tracking-widest mb-2">Invalid Code</p>
                                         <p className="text-xs text-red-600 font-mono break-all">{scanResult}</p>

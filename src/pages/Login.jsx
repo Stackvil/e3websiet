@@ -33,7 +33,7 @@ const Login = ({ location = 'E3' }) => {
         try {
             await fetch(`${API_URL}/auth/logout`, {
                 method: 'POST',
-                credentials: 'include'
+                // credentials: 'include'
             });
         } catch (e) {
             console.error("Logout failed", e);

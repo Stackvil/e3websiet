@@ -47,8 +47,7 @@ const Navbar = () => {
     const handleLogout = async () => {
         try {
             await fetch(`${API_URL}/auth/logout`, {
-                method: 'POST',
-                credentials: 'include'
+                method: 'POST'
             })
         } catch (e) {
             console.error('Logout failed', e)

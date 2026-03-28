@@ -41,7 +41,7 @@ function App() {
         const refreshTokenSession = async () => {
             const refreshToken = localStorage.getItem('refreshToken');
             const token = localStorage.getItem('token');
-            
+
             // If we have a refresh token but no active token, try to get one immediately
             if (refreshToken && !token) {
                 try {
@@ -49,7 +49,7 @@ function App() {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ refreshToken }),
-                        credentials: 'include'
+                        // credentials: 'include'
                     });
 
                     if (res.ok) {

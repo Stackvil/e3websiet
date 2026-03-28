@@ -113,7 +113,7 @@ const Profile = () => {
 
     const handleLogout = async () => {
         try {
-            await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
+            await fetch(`${API_URL}/auth/logout`, { method: 'POST' });
         } catch (e) { /* silent */ }
         setUser(null);
         localStorage.removeItem('token');

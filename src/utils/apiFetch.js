@@ -36,7 +36,7 @@ export const fetchWithAuth = async (url, options = {}) => {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ refreshToken }),
-                credentials: 'include' 
+                // credentials: 'include' 
             });
 
             console.log("Refresh response status:", refreshRes.status);
@@ -58,14 +58,14 @@ export const fetchWithAuth = async (url, options = {}) => {
                     return await fetch(url, config);
                 }
             }
-            
+
             // If we're here, refresh failed or didn't return a token
             console.error("Refresh token failed or expired.");
             useStore.getState().setUser(null);
             localStorage.removeItem('token');
             localStorage.removeItem('refreshToken');
             localStorage.removeItem('user');
-            
+
             // Return the original 401 response so the UI knows it failed
             return response;
         } catch (err) {
